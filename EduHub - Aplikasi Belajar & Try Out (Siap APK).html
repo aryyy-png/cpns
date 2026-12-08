@@ -1,0 +1,2460 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#4f46e5" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="EduHub" />
+  <title>EduHub — Pusat Materi, Latihan Soal & Try Out Terpadu</title>
+
+  <!-- Inline Web App Manifest agar siap dijadikan APK / WebAPK layar penuh -->
+  <link rel="manifest" href='data:application/manifest+json,{"name":"EduHub - Materi, Latihan & Try Out","short_name":"EduHub","start_url":".","display":"standalone","background_color":"#0f172a","theme_color":"#4f46e5","orientation":"portrait-primary","icons":[{"src":"data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 512 512%27%3E%3Crect width=%27512%27 height=%27512%27 rx=%27112%27 fill=%27%234f46e5%27/%3E%3Cpath d=%27M256 144c-38-24-84-32-128-32v240c44 0 90 8 128 32 38-24 84-32 128-32V112c-44 0-90 8-128 32z%27 fill=%27none%27 stroke=%27%23ffffff%27 stroke-width=%2732%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27/%3E%3Cpath d=%27M256 144v240%27 stroke=%27%23ffffff%27 stroke-width=%2732%27 stroke-linecap=%27round%27/%3E%3C/svg%3E","sizes":"512x512","type":"image/svg+xml","purpose":"any maskable"}]}' />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              200: '#c7d2fe',
+              300: '#a5b4fc',
+              400: '#818cf8',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+              800: '#3730a3',
+              900: '#312e81',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+    h1, h2, h3, .font-display {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+
+    /* 3D Flashcard Flip Animation */
+    .perspective-1000 {
+      perspective: 1000px;
+    }
+    .transform-style-3d {
+      transform-style: preserve-3d;
+      transition: transform 0.55s cubic-bezier(0.4, 0.2, 0.2, 1);
+    }
+    .backface-hidden {
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+    .rotate-y-180 {
+      transform: rotateY(180deg);
+    }
+
+    /* Hide scrollbar for horizontal pill navigation while preserving scroll */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Subtle fade-in animation for view switching */
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .animate-fade-up {
+      animation: fadeSlideUp 0.3s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-200 min-h-screen flex flex-col">
+
+  <!-- ==================== TOP NAVIGATION BAR ==================== -->
+  <header class="sticky top-0 z-40 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16 gap-2 sm:gap-3">
+        <!-- Brand Identity -->
+        <button onclick="navigateTo('home')" class="flex items-center gap-2.5 text-left focus:outline-none group">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-brand-600 to-indigo-500 flex items-center justify-center text-white shadow-md shadow-brand-500/20 group-hover:scale-105 transition-transform">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25" />
+            </svg>
+          </div>
+          <div>
+            <span class="font-display font-extrabold text-lg tracking-tight text-slate-900 dark:text-white block leading-none">EduHub<span class="text-brand-600 dark:text-brand-400">.app</span></span>
+            <span class="text-[11px] font-medium text-slate-500 dark:text-slate-400">Materi • Latihan • Try Out</span>
+          </div>
+        </button>
+
+        <!-- Desktop Main Navigation -->
+        <nav id="desktopNav" class="hidden lg:flex items-center gap-1 bg-slate-100 dark:bg-slate-800/80 p-1 rounded-xl">
+          <!-- Populated dynamically via JS -->
+        </nav>
+
+        <!-- Right Controls: Install App, Stats Badge & Theme Toggle -->
+        <div class="flex items-center gap-1.5 sm:gap-2.5">
+          <button onclick="triggerAppInstall()" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs sm:text-sm font-semibold transition shadow-sm" title="Pasang ke HP sebagai Aplikasi">
+            <span>📲</span>
+            <span class="hidden sm:inline">Instal App</span>
+            <span class="sm:hidden">App</span>
+          </button>
+
+          <button onclick="navigateTo('history')" class="flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl bg-amber-50 dark:bg-amber-950/50 border border-amber-200/80 dark:border-amber-800/60 text-amber-700 dark:text-amber-300 text-xs sm:text-sm font-semibold hover:bg-amber-100 dark:hover:bg-amber-900/50 transition" title="Lihat Statistik & Riwayat">
+            <svg class="w-4 h-4 text-amber-500" fill="currentColor" viewBox="0 0 20 20">
+              <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
+            </svg>
+            <span id="headerPointsBadge">0 Poin</span>
+          </button>
+
+          <button onclick="toggleDarkMode()" aria-label="Ganti Tema Gelap/Terang" class="p-2 sm:p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
+            <svg id="sunIcon" class="w-5 h-5 hidden dark:block text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2.25m6.364.386l-1.591 1.591M21 12h-2.25m-.386 6.364l-1.591-1.591M12 18.75V21m-4.773-4.227l-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0z" />
+            </svg>
+            <svg id="moonIcon" class="w-5 h-5 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21.752 15.002A9.718 9.718 0 0118 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 003 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 009.002-5.998z" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mobile / Tablet Scrollable Navigation Tabs -->
+      <div id="mobileNav" class="flex lg:hidden items-center gap-1.5 pb-2.5 overflow-x-auto no-scrollbar">
+        <!-- Populated dynamically via JS -->
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN CONTENT AREA ==================== -->
+  <main id="appContainer" class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+    <!-- Dynamic Views Rendered Here -->
+  </main>
+
+  <!-- ==================== FOOTER ==================== -->
+  <footer class="border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/60 mt-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs sm:text-sm text-slate-500 dark:text-slate-400">
+      <div class="flex items-center gap-2">
+        <span class="font-display font-bold text-slate-700 dark:text-slate-200">EduHub.app</span>
+        <span>— Data belajar tersimpan otomatis di perangkat Anda.</span>
+      </div>
+      <div class="flex items-center gap-4">
+        <button onclick="triggerAppInstall()" class="text-slate-600 dark:text-slate-300 hover:underline font-medium">📲 Cara Unduh APK</button>
+        <button onclick="navigateTo('manage')" class="text-brand-600 dark:text-brand-400 hover:underline font-medium">+ Tambah Materi / Soal</button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ==================== CUSTOM MODAL DIALOG ==================== -->
+  <div id="customModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-md w-full p-6 shadow-2xl animate-fade-up">
+      <div class="flex items-start gap-3.5">
+        <div id="modalIconContainer" class="w-10 h-10 rounded-xl bg-brand-100 dark:bg-brand-900/50 text-brand-600 dark:text-brand-400 flex items-center justify-center shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+        </div>
+        <div class="flex-1">
+          <h3 id="modalTitle" class="font-display font-bold text-lg text-slate-900 dark:text-white">Konfirmasi</h3>
+          <div id="modalMessage" class="mt-1.5 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">Apakah Anda yakin?</div>
+        </div>
+      </div>
+      <div id="modalActions" class="mt-6 flex items-center justify-end gap-2.5">
+        <!-- Buttons injected dynamically -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TOAST NOTIFICATION ==================== -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- ==================== APPLICATION LOGIC & DATASET ==================== -->
+  <script>
+    const STORAGE_KEY = 'eduhub_app_state_v1';
+    let deferredInstallPrompt = null;
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+    });
+
+    function triggerAppInstall() {
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        deferredInstallPrompt.userChoice.then((choice) => {
+          if (choice.outcome === 'accepted') {
+            showToast('EduHub sedang dipasang sebagai aplikasi di HP Anda!', 'success');
+          }
+          deferredInstallPrompt = null;
+        });
+        return;
+      }
+
+      showModal({
+        title: 'Pasang EduHub sebagai Aplikasi / APK',
+        message: `
+          <div class="space-y-3 text-xs sm:text-sm">
+            <p><strong>Cara 1 (Instan & Gratis di Android):</strong><br/>Ketuk ikon <strong>Titik Tiga (⋮)</strong> di pojok kanan atas Google Chrome &rarr; pilih <strong>"Instal aplikasi"</strong> atau <strong>"Tambahkan ke Layar utama"</strong>. Sistem Android akan otomatis membuatkan aplikasi layar penuh tanpa bilah alamat Chrome.</p>
+            <p><strong>Cara 2 (Unduh File .APK Mentah):</strong><br/>Buka situs <strong>webintoapp.com</strong> atau <strong>pwabuilder.com</strong>, masukkan link website EduHub Anda, lalu klik <strong>Make App / Package for Stores</strong> untuk mengunduh file <code>EduHub.apk</code>.</p>
+          </div>
+        `,
+        confirmText: 'Mengerti',
+        cancelText: null
+      });
+    }
+
+    /**
+     * ============================================================================
+     * 1. INITIAL EDUCATIONAL DATASET (MATERI, BANK SOAL, DAN FLASHCARDS)
+     * ============================================================================
+     */
+    const CATEGORIES = [
+      { id: 'all', name: 'Semua Materi', color: 'indigo', icon: '📚' },
+      { id: 'penalaran', name: 'Penalaran & Logika', color: 'violet', icon: '🧠' },
+      { id: 'kuantitatif', name: 'Kuantitatif & Matematika', color: 'emerald', icon: '📐' },
+      { id: 'bahasa_id', name: 'Literasi B. Indonesia', color: 'sky', icon: '📖' },
+      { id: 'bahasa_en', name: 'Literasi B. Inggris', color: 'amber', icon: '🌐' },
+      { id: 'wawasan', name: 'Wawasan Umum & TWK', color: 'rose', icon: '🏛️' }
+    ];
+
+    const INITIAL_MATERIALS = [
+      {
+        id: 'mat-1',
+        category: 'penalaran',
+        title: 'Logika Deduktif: Silogisme, Modus Ponens & Tollens',
+        readTime: '4 Menit',
+        level: 'Fundamental',
+        summary: 'Memahami penarikan kesimpulan sah dari dua premis menggunakan aturan logika matematika dan penalaran analitis.',
+        content: [
+          {
+            heading: '1. Modus Ponens (Penegasan)',
+            body: 'Jika premis pertama berbentuk implikasi (P → Q) dan premis kedua menegaskan sebab (P), maka kesimpulan yang sah adalah akibatnya (Q). Contoh: Jika hujan turun, jalanan basah. Hari ini hujan turun. Kesimpulan: Jalanan basah.'
+          },
+          {
+            heading: '2. Modus Tollens (Pengingkaran)',
+            body: 'Jika premis pertama (P → Q) dan premis kedua mengingkari akibat (~Q), maka kesimpulan sah adalah ingkaran sebab (~P). Contoh: Jika belajar giat, maka lulus ujian. Budi tidak lulus ujian. Kesimpulan: Budi tidak belajar giat.'
+          },
+          {
+            heading: '3. Silogisme Hipotetis',
+            body: 'Jika (P → Q) dan (Q → R), maka kesimpulannya adalah (P → R). Hati-hati terhadap jebakan pembalikan posisi (konvers) seperti menyimpulkan Q → P, karena hal itu tidak sah secara logika.'
+          }
+        ],
+        formulas: [
+          'Modus Ponens: (P → Q) ∧ P ⟹ Q',
+          'Modus Tollens: (P → Q) ∧ ~Q ⟹ ~P',
+          'Ekuivalensi Implikasi: (P → Q) ≡ (~P ∨ Q) ≡ (~Q → ~P)'
+        ]
+      },
+      {
+        id: 'mat-2',
+        category: 'kuantitatif',
+        title: 'Strategi Cepat Aljabar, Persentase & Perbandingan',
+        readTime: '5 Menit',
+        level: 'Menengah',
+        summary: 'Konsep inti perbandingan senilai vs berbalik nilai, perubahan persentase bertingkat, serta trik pemfaktoran kuadrat.',
+        content: [
+          {
+            heading: '1. Perbandingan Senilai vs Berbalik Nilai',
+            body: 'Perbandingan senilai terjadi saat satu variabel naik, variabel lain ikut naik (misal: jarak tempuh dan bensin). Perbandingan berbalik nilai terjadi saat satu variabel naik, variabel lain turun (misal: jumlah pekerja dan waktu pengerjaan proyek).'
+          },
+          {
+            heading: '2. Perubahan Persentase Bertingkat',
+            body: 'Jika suatu harga naik a% lalu turun b%, perubahan totalnya BUKAN (a - b)%, melainkan: a - b - (a × b / 100)%. Contoh: Naik 20% lalu turun 20% menghasilkan perubahan 20 - 20 - (400/100) = -4% (turun 4%).'
+          },
+          {
+            heading: '3. Identitas Aljabar Wajib Hafal',
+            body: 'Selisih dua kuadrat sering muncul pada soal kuantitatif untuk menyederhanakan perhitungan angka besar tanpa kalkulator.'
+          }
+        ],
+        formulas: [
+          'a² - b² = (a + b)(a - b)',
+          'Perbandingan Berbalik Nilai: A₁ × B₁ = A₂ × B₂',
+          'Rata-rata Gabungan: x̄_gab = (n₁·x̄₁ + n₂·x̄₂) / (n₁ + n₂)'
+        ]
+      },
+      {
+        id: 'mat-3',
+        category: 'bahasa_id',
+        title: 'Menentukan Ide Pokok, Simpulan & Keefektifan Kalimat (PUEBI/EYD V)',
+        readTime: '4 Menit',
+        level: 'Fundamental',
+        summary: 'Panduan praktis membedakan kalimat utama dan penjelas, syarat kalimat efektif, serta penulisan kata baku.',
+        content: [
+          {
+            heading: '1. Teknik Menemukan Ide Pokok',
+            body: 'Periksa kalimat pertama (deduktif) dan kalimat terakhir (induktif). Jika kalimat terakhir diawali konjungsi penyimpul ("oleh karena itu", "dengan demikian", "jadi"), besar kemungkinan paragraf tersebut induktif atau campuran.'
+          },
+          {
+            heading: '2. Syarat Kalimat Efektif',
+            body: 'Memiliki struktur minimal Subjek (S) dan Predikat (P). Hindari penggunaan kata depan ("di", "bagi", "untuk", "dalam") di awal kalimat sebelum subjek karena dapat menghilangkan fungsi subjek.'
+          },
+          {
+            heading: '3. Kata Baku Sering Keliru',
+            body: 'Gunakan bentuk baku: analisis (bukan analisa), sistem (bukan sistim), risiko (bukan resiko), praktik (bukan praktek), apotek (bukan apotik), dan mengubah (bukan merubah).'
+          }
+        ],
+        formulas: [
+          'Struktur Inti: Subjek + Predikat (+ Objek + Keterangan)',
+          'Ciri Simpulan Valid: Mencakup keseluruhan isi teks tanpa menambah informasi baru di luar teks.'
+        ]
+      },
+      {
+        id: 'mat-4',
+        category: 'bahasa_en',
+        title: 'Reading Comprehension: Main Idea, Inference & Tone',
+        readTime: '5 Menit',
+        level: 'Menengah',
+        summary: 'Strategi membaca cepat (skimming & scanning) untuk menjawab soal pemahaman bacaan akademik berbahasa Inggris.',
+        content: [
+          {
+            heading: '1. Main Idea vs Specific Detail',
+            body: 'Pertanyaan "What is the passage mainly about?" menanyakan gagasan payung seluruh bacaan. Hindari opsi yang terlalu sempit (hanya membahas satu contoh di paragraf tertentu) atau terlalu luas di luar konteks teks.'
+          },
+          {
+            heading: '2. Inference Questions (Tersirat)',
+            body: 'Kata kunci soal: "It can be inferred...", "The author implies...". Jawaban yang benar tidak tertulis secara harfiah, tetapi merupakan konsekuensi logis langsung dari fakta yang disebutkan di teks.'
+          },
+          {
+            heading: '3. Author’s Tone & Attitude',
+            body: 'Perhatikan kata sifat (adjectives) dan kata keterangan (adverbs). Kata seperti "promising", "remarkable" menunjukkan nada positif/optimis; sedangkan "flawed", "concerning" menunjukkan nada kritis.'
+          }
+        ],
+        formulas: [
+          'Skimming: Baca paragraf 1 + kalimat pertama setiap paragraf berikutnya.',
+          'Context Clues: Gunakan sinonim/antonim di sekitar kata sulit untuk menebak makna.'
+        ]
+      },
+      {
+        id: 'mat-5',
+        category: 'wawasan',
+        title: 'Pilar Kebangsaan, Konstitusi UUD 1945 & Sejarah Pergerakan',
+        readTime: '6 Menit',
+        level: 'Fundamental',
+        summary: 'Ringkasan pengamalan butir Pancasila, hierarki peraturan perundang-undangan, serta tonggak sejarah kemerdekaan.',
+        content: [
+          {
+            heading: '1. Pengamalan Sila Pancasila',
+            body: 'Sila ke-2 menekankan persamaan derajat dan hak asasi manusia universal. Sila ke-3 menekankan persatuan, rela berkorban demi bangsa, dan cinta tanah air. Sila ke-5 berfokus pada keadilan sosial, keseimbangan hak & kewajiban, serta menghargai hasil karya orang lain.'
+          },
+          {
+            heading: '2. Amandemen UUD NRI Tahun 1945',
+            body: 'UUD 1945 telah diamandemen sebanyak 4 kali (1999, 2000, 2001, 2002). Pembukaan UUD 1945 tidak pernah diubah karena memuat dasar negara Pancasila dan cita-cita proklamasi.'
+          },
+          {
+            heading: '3. Hierarki Peraturan (UU No. 12 Tahun 2011)',
+            body: 'Urutan tertinggi ke terendah: UUD 1945 → Ketetapan MPR → UU / Perppu → Peraturan Pemerintah (PP) → Peraturan Presiden (Perpres) → Perda Provinsi → Perda Kabupaten/Kota.'
+          }
+        ],
+        formulas: [
+          'Budi Utomo: 20 Mei 1908 (Kebangkitan Nasional)',
+          'Sumpah Pemuda: 28 Oktober 1928 (Kongres Pemuda II)'
+        ]
+      }
+    ];
+
+    const INITIAL_QUESTIONS = [
+      {
+        id: 'q-1',
+        category: 'penalaran',
+        difficulty: 'Sedang',
+        question: 'Semua atlet pelatnas wajib mengikuti tes kebugaran fisik. Sebagian mahasiswa tingkat akhir adalah atlet pelatnas. Simpulan yang paling tepat adalah...',
+        options: [
+          'Semua mahasiswa tingkat akhir wajib mengikuti tes kebugaran fisik.',
+          'Sebagian mahasiswa tingkat akhir wajib mengikuti tes kebugaran fisik.',
+          'Semua yang mengikuti tes kebugaran fisik adalah mahasiswa tingkat akhir.',
+          'Tidak ada mahasiswa tingkat akhir yang mengikuti tes kebugaran fisik.',
+          'Sebagian atlet pelatnas tidak mengikuti tes kebugaran fisik.'
+        ],
+        answer: 1,
+        explanation: 'Premis 1: Semua A adalah B (Atlet → Tes kebugaran). Premis 2: Sebagian C adalah A (Mahasiswa → Atlet). Maka kesimpulan yang sah adalah: Sebagian C adalah B (Sebagian mahasiswa tingkat akhir wajib mengikuti tes kebugaran fisik).'
+      },
+      {
+        id: 'q-2',
+        category: 'penalaran',
+        difficulty: 'Sedang',
+        question: 'Jika pasokan listrik terganggu, maka server utama akan mati secara otomatis. Saat ini server utama dalam keadaan menyala normal. Kesimpulan yang sah adalah...',
+        options: [
+          'Pasokan listrik sedang mengalami gangguan ringan.',
+          'Server utama memiliki baterai cadangan yang penuh.',
+          'Pasokan listrik tidak sedang terganggu.',
+          'Jika pasokan listrik lancar, server utama pasti menyala.',
+          'Tidak dapat ditarik kesimpulan.'
+        ],
+        answer: 2,
+        explanation: 'Menggunakan Modus Tollens: P → Q (Listrik terganggu → Server mati). Fakta: ~Q (Server tidak mati / menyala normal). Maka kesimpulannya ~P (Pasokan listrik tidak sedang terganggu).'
+      },
+      {
+        id: 'q-3',
+        category: 'penalaran',
+        difficulty: 'HOTS',
+        question: 'Perhatikan barisan bilangan berikut: 3, 5, 9, 17, 33, 65, ... Bilangan selanjutnya yang tepat untuk melengkapi pola tersebut adalah...',
+        options: [
+          '97',
+          '113',
+          '127',
+          '129',
+          '131'
+        ],
+        answer: 3,
+        explanation: 'Perhatikan selisih antar suku: 5-3=2, 9-5=4, 17-9=8, 33-17=16, 65-33=32. Selisihnya selalu dikali 2 (2, 4, 8, 16, 32). Maka selisih berikutnya adalah 64. Jadi 65 + 64 = 129 (atau rumus 2ⁿ + 1).'
+      },
+      {
+        id: 'q-4',
+        category: 'penalaran',
+        difficulty: 'HOTS',
+        question: 'Lima orang sahabat (Andi, Budi, Cici, Dedi, Eka) duduk melingkar. Andi duduk bersebelahan dengan Budi. Cici tidak mau duduk di sebelah Budi. Jika Dedi duduk di antara Cici dan Eka, siapakah yang duduk di antara Andi dan Dedi?',
+        options: [
+          'Budi',
+          'Cici',
+          'Eka',
+          'Andi dan Budi',
+          'Tidak ada yang memenuhi'
+        ],
+        answer: 1,
+        explanation: 'Susunan melingkar 5 kursi: Dedi berada di antara Cici dan Eka (Cici - Dedi - Eka). Karena Cici tidak boleh di sebelah Budi, maka sebelah Cici yang satunya harus Andi (Andi - Cici - Dedi - Eka). Sisa 1 kursi di antara Eka dan Andi diisi Budi (sesuai syarat Andi bersebelahan dengan Budi). Jadi urutan melingkarnya: Andi - Cici - Dedi - Eka - Budi. Yang duduk di antara Andi dan Dedi adalah Cici.'
+      },
+      {
+        id: 'q-5',
+        category: 'kuantitatif',
+        difficulty: 'Mudah',
+        question: 'Sebuah toko memberikan diskon 20% untuk sebuah jaket, kemudian memberikan tambahan potongan 10% dari harga setelah diskon pertama. Berapa total persentase penurunan harga jaket tersebut dari harga awal?',
+        options: [
+          '30%',
+          '28%',
+          '25%',
+          '27,5%',
+          '32%'
+        ],
+        answer: 1,
+        explanation: 'Misalkan harga awal = 100. Diskon pertama 20% → harga menjadi 80. Diskon kedua 10% dari 80 = 8 → harga akhir menjadi 80 - 8 = 72. Total penurunan harga = 100 - 72 = 28%.'
+      },
+      {
+        id: 'q-6',
+        category: 'kuantitatif',
+        difficulty: 'Sedang',
+        question: 'Suatu proyek pembangunan jembatan direncanakan selesai dalam waktu 40 hari oleh 15 pekerja. Setelah bekerja selama 10 hari, proyek terhenti selama 5 hari karena cuaca buruk. Agar proyek selesai tepat waktu, berapa tambahan pekerja yang dibutuhkan?',
+        options: [
+          '3 orang',
+          '4 orang',
+          '5 orang',
+          '6 orang',
+          '8 orang'
+        ],
+        answer: 0,
+        explanation: 'Sisa hari normal = 40 - 10 = 30 hari (dengan 15 pekerja). Karena libur 5 hari, sisa waktu efektif = 30 - 5 = 25 hari. Perbandingan berbalik nilai: 30 × 15 = 25 × P → 450 = 25P → P = 18 pekerja. Tambahan pekerja = 18 - 15 = 3 orang.'
+      },
+      {
+        id: 'q-7',
+        category: 'kuantitatif',
+        difficulty: 'Sedang',
+        question: 'Nilai dari (2026² - 2024²) / (2026 + 2024) adalah...',
+        options: [
+          '1',
+          '2',
+          '4',
+          '2025',
+          '4050'
+        ],
+        answer: 1,
+        explanation: 'Gunakan identitas selisih dua kuadrat: a² - b² = (a + b)(a - b). Maka (2026² - 2024²) / (2026 + 2024) = [(2026 + 2024)(2026 - 2024)] / (2026 + 2024) = 2026 - 2024 = 2.'
+      },
+      {
+        id: 'q-8',
+        category: 'kuantitatif',
+        difficulty: 'HOTS',
+        question: 'Rata-rata nilai ujian matematika 18 siswa adalah 75. Jika nilai 2 siswa baru digabungkan, rata-ratanya naik menjadi 76. Berapakah rata-rata nilai dari 2 siswa baru tersebut?',
+        options: [
+          '80',
+          '82',
+          '84',
+          '85',
+          '86'
+        ],
+        answer: 3,
+        explanation: 'Total nilai awal = 18 × 75 = 1.350. Total nilai setelah 2 siswa bergabung = 20 × 76 = 1.520. Jumlah nilai 2 siswa baru = 1.520 - 1.350 = 170. Rata-rata 2 siswa baru = 170 / 2 = 85.'
+      },
+      {
+        id: 'q-9',
+        category: 'bahasa_id',
+        difficulty: 'Mudah',
+        question: 'Manakah di antara kalimat berikut yang merupakan kalimat efektif dan sesuai kaidah EYD V?',
+        options: [
+          'Bagi para peserta ujian diharapkan hadir tiga puluh menit sebelum tes dimulai.',
+          'Penelitian ini bertujuan untuk menganalisa dampak perubahan iklim terhadap hasil panen.',
+          'Pemerintah sedang mengupayakan peningkatan kualitas infrastruktur digital di daerah terpencil.',
+          'Karena sering hujan deras, sehingga jalan menuju desa tersebut mengalami kerusakan parah.',
+          'Dokter menyarankan agar pasien membeli obat di apotik terdekat.'
+        ],
+        answer: 2,
+        explanation: 'Opsi C memiliki struktur Subjek (Pemerintah) dan Predikat (sedang mengupayakan) yang jelas serta kata baku. Opsi A salah karena preposisi "Bagi" menghilangkan subjek. Opsi B tidak baku ("menganalisa" seharusnya "menganalisis"). Opsi D pemborosan konjungsi ("Karena... sehingga"). Opsi E tidak baku ("apotik" seharusnya "apotek").'
+      },
+      {
+        id: 'q-10',
+        category: 'bahasa_id',
+        difficulty: 'Sedang',
+        question: 'Bacalah kutipan berikut: "Pemanfaatan energi surya di kawasan perkotaan terus meningkat dalam lima tahun terakhir. Penurunan biaya instalasi panel surya menjadi faktor pendorong utama bagi rumah tangga untuk beralih ke energi bersih. Selain itu, insentif pajak dari pemerintah turut mempercepat adopsi teknologi ini." Ide pokok paragraf tersebut adalah...',
+        options: [
+          'Insentif pajak pemerintah untuk energi bersih.',
+          'Penurunan harga panel surya di kawasan perkotaan.',
+          'Peningkatan pemanfaatan energi surya di kawasan perkotaan.',
+          'Keunggulan energi surya dibandingkan energi fosil.',
+          'Cara pemasangan panel surya bagi rumah tangga.'
+        ],
+        answer: 2,
+        explanation: 'Paragraf tersebut berpola deduktif dengan kalimat utama di awal paragraf: "Pemanfaatan energi surya di kawasan perkotaan terus meningkat dalam lima tahun terakhir." Kalimat-kalimat berikutnya menjelaskan faktor penyebab peningkatan tersebut.'
+      },
+      {
+        id: 'q-11',
+        category: 'bahasa_id',
+        difficulty: 'Sedang',
+        question: 'Penulisan gabungan kata yang tepat seluruhnya terdapat pada kelompok kata...',
+        options: [
+          'tanggung jawab, kerjasama, terima kasih',
+          'bertanggung jawab, bekerja sama, berterima kasih',
+          'menyebarluaskan, menghancur leburkan, tandatangan',
+          'pasca panen, nonaktif, sub bab',
+          'antar kota, olahraga, matahari'
+        ],
+        answer: 1,
+        explanation: 'Gabungan kata yang mendapat awalan dan akhiran sekaligus ditulis serangkai (menyebarluaskan), sedangkan jika hanya mendapat awalan atau akhiran saja tetap ditulis terpisah (bertanggung jawab, bekerja sama, berterima kasih).'
+      },
+      {
+        id: 'q-12',
+        category: 'bahasa_en',
+        difficulty: 'Sedang',
+        question: 'Read the excerpt: "Unlike traditional plastics derived from petroleum, bioplastics are produced from renewable biomass sources such as corn starch and sugarcane. However, critics point out that large-scale bioplastic production could compete with food crops for arable land." What is the main purpose of the second sentence?',
+        options: [
+          'To prove that bioplastics are completely environmentally friendly.',
+          'To explain how petroleum is converted into traditional plastics.',
+          'To highlight a potential drawback of mass-producing bioplastics.',
+          'To encourage farmers to stop growing corn and sugarcane.',
+          'To show that bioplastics are cheaper than conventional plastics.'
+        ],
+        answer: 2,
+        explanation: 'Kata transisi "However, critics point out..." memperkenalkan sudut pandang kritis atau potensi kelemahan (drawback) dari produksi bioplastik skala besar, yaitu persaingan lahan pertanian dengan tanaman pangan.'
+      },
+      {
+        id: 'q-13',
+        category: 'bahasa_en',
+        difficulty: 'Mudah',
+        question: 'The researcher’s findings were so _______ that they challenged decades of established scientific consensus in marine biology.',
+        options: [
+          'predictable',
+          'groundbreaking',
+          'redundant',
+          'negligible',
+          'ambiguous'
+        ],
+        answer: 1,
+        explanation: 'Konteks kalimat menyatakan temuan tersebut menantang konsensus ilmiah yang telah mapan selama puluhan tahun ("challenged decades of established scientific consensus"), sehingga kata sifat yang paling tepat adalah "groundbreaking" (inovatif/mendobrak).'
+      },
+      {
+        id: 'q-14',
+        category: 'bahasa_en',
+        difficulty: 'HOTS',
+        question: 'Passage: "Urban green spaces do more than beautify cities; they mitigate the urban heat island effect by providing shade and releasing moisture through transpiration. Cities with extensive tree canopies consistently record summer temperatures up to 3°C lower than concrete-dominated districts." Which of the following can be inferred from the passage?',
+        options: [
+          'Concrete districts are entirely devoid of any plant life.',
+          'Planting more trees can help reduce cooling energy demands in cities.',
+          'Transpiration only occurs during the summer months.',
+          'Urban green spaces are the sole solution to global climate change.',
+          'Cities without parks have temperatures 10°C higher than rural areas.'
+        ],
+        answer: 1,
+        explanation: 'Karena kanopi pohon menurunkan suhu kota hingga 3°C lebih rendah daripada area beton, dapat disimpulkan secara logis (inferred) bahwa menanam lebih banyak pohon membantu menurunkan suhu dan mengurangi kebutuhan energi pendingin ruangan di perkotaan.'
+      },
+      {
+        id: 'q-15',
+        category: 'wawasan',
+        difficulty: 'Mudah',
+        question: 'Budi memiliki usaha kerajinan bambu yang sukses dan selalu menyisihkan sebagian keuntungannya untuk melatih pemuda putus sekolah di desanya agar mandiri secara ekonomi. Sikap Budi mencerminkan pengamalan Pancasila khususnya sila ke-...',
+        options: [
+          'Pertama',
+          'Kedua',
+          'Ketiga',
+          'Keempat',
+          'Kelima'
+        ],
+        answer: 4,
+        explanation: 'Sila ke-5 (Keadilan Sosial bagi Seluruh Rakyat Indonesia) mencakup sikap suka bekerja keras, memberi pertolongan kepada orang lain agar dapat berdiri sendiri (mandiri), dan mengembangkan perbuatan luhur yang mencerminkan kekeluargaan.'
+      },
+      {
+        id: 'q-16',
+        category: 'wawasan',
+        difficulty: 'Sedang',
+        question: 'Dalam sistem ketatanegaraan Indonesia pasca-amandemen UUD 1945, lembaga negara yang berwenang menguji undang-undang terhadap Undang-Undang Dasar adalah...',
+        options: [
+          'Mahkamah Agung (MA)',
+          'Mahkamah Konstitusi (MK)',
+          'Komisi Yudisial (KY)',
+          'Majelis Permusyawaratan Rakyat (MPR)',
+          'Dewan Perwakilan Rakyat (DPR)'
+        ],
+        answer: 1,
+        explanation: 'Berdasarkan Pasal 24C ayat (1) UUD NRI Tahun 1945, Mahkamah Konstitusi (MK) berwenang mengadili pada tingkat pertama dan terakhir yang putusannya bersifat final untuk menguji undang-undang terhadap Undang-Undang Dasar (judicial review).'
+      },
+      {
+        id: 'q-17',
+        category: 'kuantitatif',
+        difficulty: 'Sedang',
+        question: 'Jika 3x + 2y = 19 dan 2x - y = 8, maka nilai dari x + y adalah...',
+        options: [
+          '5',
+          '6',
+          '7',
+          '8',
+          '9'
+        ],
+        answer: 2,
+        explanation: 'Dari persamaan kedua: y = 2x - 8. Substitusikan ke persamaan pertama: 3x + 2(2x - 8) = 19 → 3x + 4x - 16 = 19 → 7x = 35 → x = 5. Maka y = 2(5) - 8 = 2. Jadi nilai x + y = 5 + 2 = 7.'
+      },
+      {
+        id: 'q-18',
+        category: 'penalaran',
+        difficulty: 'Sedang',
+        question: 'Semua mamalia bernapas dengan paru-paru. Ikan paus adalah mamalia. Kesimpulan yang tepat adalah...',
+        options: [
+          'Ikan paus bernapas dengan insang dan paru-paru.',
+          'Sebagian ikan paus bernapas dengan paru-paru.',
+          'Ikan paus bernapas dengan paru-paru.',
+          'Semua yang bernapas dengan paru-paru adalah ikan paus.',
+          'Ikan paus bukan termasuk kelompok hewan air.'
+        ],
+        answer: 2,
+        explanation: 'Silogisme kategoris langsung: Semua M adalah P (Mamalia → Paru-paru). X adalah M (Paus → Mamalia). Maka X adalah P (Ikan paus bernapas dengan paru-paru).'
+      }
+    ];
+
+    const INITIAL_FLASHCARDS = [
+      { id: 'fc-1', category: 'penalaran', front: 'Ingkaran dari pernyataan "Semua siswa hadir tepat waktu"', back: 'Ada/Beberapa siswa yang tidak hadir tepat waktu. (~∀x P(x) ≡ ∃x ~P(x))' },
+      { id: 'fc-2', category: 'penalaran', front: 'Kontraposisi dari "Jika hujan, maka jalan basah"', back: 'Jika jalan tidak basah, maka tidak hujan. (P → Q ≡ ~Q → ~P)' },
+      { id: 'fc-3', category: 'kuantitatif', front: 'Rumus cepat perubahan bertingkat: Naik a% lalu turun b%', back: 'Perubahan (%) = a - b - (a × b / 100)' },
+      { id: 'fc-4', category: 'kuantitatif', front: 'Jumlah sudut dalam segi-n beraturan', back: '(n - 2) × 180°' },
+      { id: 'fc-5', category: 'bahasa_id', front: 'Bentuk Baku: Analisa, Resiko, Praktek, Apotik', back: 'Analisis, Risiko, Praktik, Apotek' },
+      { id: 'fc-6', category: 'bahasa_id', front: 'Penulisan "di" dipisah vs disambung', back: 'Dipisah jika menunjukkan tempat (di rumah, di sana). Disambung jika merupakan awalan kata kerja pasif (dibaca, ditulis).' },
+      { id: 'fc-7', category: 'bahasa_en', front: 'Sinonim Akademik: "Mitigate" & "Exacerbate"', back: 'Mitigate = Mengurangi/meredakan dampak buruk.\nExacerbate = Memperburuk keadaan.' },
+      { id: 'fc-8', category: 'wawasan', front: 'Tanggal Lahir Pancasila & Hari Kesaktian Pancasila', back: 'Lahir Pancasila: 1 Juni 1945\nKesaktian Pancasila: 1 Oktober' }
+    ];
+
+    /**
+     * ============================================================================
+     * 2. APPLICATION STATE & LOCAL PERSISTENCE
+     * ============================================================================
+     */
+    const state = {
+      activeTab: 'home',
+      darkMode: false,
+      points: 0,
+      
+      materials: [...INITIAL_MATERIALS],
+      questions: [...INITIAL_QUESTIONS],
+      flashcards: [...INITIAL_FLASHCARDS],
+      bookmarkedMaterials: [],
+
+      materiFilter: 'all',
+      materiSearch: '',
+      selectedMaterialId: null,
+
+      practice: {
+        category: 'all',
+        difficulty: 'all',
+        filteredQuestions: [],
+        currentIndex: 0,
+        selectedOption: null,
+        isAnswered: false,
+        scoreCount: 0,
+        answeredCount: 0,
+        streak: 0
+      },
+
+      tryout: {
+        status: 'setup',
+        packageTitle: 'Try Out Akbar Semua Materi',
+        category: 'all',
+        durationMinutes: 15,
+        timeLeftSeconds: 900,
+        timerInterval: null,
+        questions: [],
+        answers: {},
+        flags: {},
+        currentIndex: 0,
+        showMobilePalette: false,
+        reviewMode: false,
+        lastResult: null
+      },
+
+      flashcardState: {
+        category: 'all',
+        currentIndex: 0,
+        isFlipped: false,
+        masteredIds: []
+      },
+
+      history: []
+    };
+
+    function savePersistentData() {
+      try {
+        const payload = {
+          points: state.points,
+          materials: state.materials,
+          questions: state.questions,
+          flashcards: state.flashcards,
+          bookmarkedMaterials: state.bookmarkedMaterials,
+          masteredIds: state.flashcardState.masteredIds,
+          history: state.history
+        };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+      } catch (err) {
+        // Ignore storage errors in restricted WebViews
+      }
+    }
+
+    function loadPersistentData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (typeof parsed.points === 'number') state.points = parsed.points;
+        if (Array.isArray(parsed.materials) && parsed.materials.length > 0) state.materials = parsed.materials;
+        if (Array.isArray(parsed.questions) && parsed.questions.length > 0) state.questions = parsed.questions;
+        if (Array.isArray(parsed.flashcards) && parsed.flashcards.length > 0) state.flashcards = parsed.flashcards;
+        if (Array.isArray(parsed.bookmarkedMaterials)) state.bookmarkedMaterials = parsed.bookmarkedMaterials;
+        if (Array.isArray(parsed.masteredIds)) state.flashcardState.masteredIds = parsed.masteredIds;
+        if (Array.isArray(parsed.history)) state.history = parsed.history;
+      } catch (err) {
+        // Fallback to default dataset
+      }
+    }
+
+    /**
+     * ============================================================================
+     * 3. CORE UTILITIES (NAVIGATION, MODAL, TOAST, DARK MODE)
+     * ============================================================================
+     */
+    const NAV_ITEMS = [
+      { id: 'home', label: 'Beranda', icon: '🏠' },
+      { id: 'materi', label: 'Materi Belajar', icon: '📚' },
+      { id: 'latihan', label: 'Latihan Soal', icon: '✍️' },
+      { id: 'tryout', label: 'Try Out (CBT)', icon: '⏱️' },
+      { id: 'flashcards', label: 'Flashcards', icon: '🗂️' },
+      { id: 'manage', label: '+ Tambah Konten', icon: '➕' }
+    ];
+
+    function initApp() {
+      loadPersistentData();
+      if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+        state.darkMode = true;
+        document.documentElement.classList.add('dark');
+      }
+      const badge = document.getElementById('headerPointsBadge');
+      if (badge) badge.textContent = `${state.points} Poin`;
+
+      resetPracticeSession('all', 'all', false);
+      renderNavigation();
+      renderCurrentView();
+    }
+
+    function toggleDarkMode() {
+      state.darkMode = !state.darkMode;
+      document.documentElement.classList.toggle('dark', state.darkMode);
+    }
+
+    function navigateTo(tabId, options = {}) {
+      if (state.activeTab === 'tryout' && state.tryout.status === 'running' && tabId !== 'tryout') {
+        showModal({
+          title: 'Try Out Sedang Berlangsung',
+          message: 'Timer Try Out masih berjalan. Apakah Anda ingin tetap di halaman ujian atau pindah sementara (timer tetap berjalan)?',
+          confirmText: 'Tetap di Try Out',
+          cancelText: 'Pindah Halaman',
+          onCancel: () => {
+            state.activeTab = tabId;
+            applyNavOptions(tabId, options);
+            renderNavigation();
+            renderCurrentView();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }
+        });
+        return;
+      }
+
+      state.activeTab = tabId;
+      applyNavOptions(tabId, options);
+      renderNavigation();
+      renderCurrentView();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function applyNavOptions(tabId, options) {
+      if (tabId === 'materi' && options.category) {
+        state.materiFilter = options.category;
+        state.selectedMaterialId = options.materialId || null;
+      }
+      if (tabId === 'latihan' && options.category) {
+        resetPracticeSession(options.category, 'all', false);
+      }
+      if (tabId === 'tryout' && options.category) {
+        state.tryout.category = options.category;
+      }
+    }
+
+    function addPoints(pts, reason) {
+      state.points += pts;
+      const badge = document.getElementById('headerPointsBadge');
+      if (badge) badge.textContent = `${state.points} Poin`;
+      savePersistentData();
+      if (reason) showToast(`+${pts} Poin! ${reason}`, 'success');
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      const colors = {
+        success: 'bg-emerald-600 text-white border-emerald-500',
+        error: 'bg-rose-600 text-white border-rose-500',
+        info: 'bg-slate-900 dark:bg-slate-800 text-white border-slate-700'
+      };
+      toast.className = `pointer-events-auto flex items-center justify-between gap-3 px-4 py-3 rounded-xl shadow-lg border text-sm font-medium animate-fade-up ${colors[type] || colors.info}`;
+      toast.innerHTML = `
+        <span>${message}</span>
+        <button onclick="this.parentElement.remove()" class="opacity-75 hover:opacity-100 text-xs font-bold">✕</button>
+      `;
+      container.appendChild(toast);
+      setTimeout(() => {
+        if (toast.parentElement) toast.remove();
+      }, 3400);
+    }
+
+    function showModal({ title, message, confirmText = 'Ya, Lanjutkan', cancelText = 'Batal', isDanger = false, onConfirm, onCancel }) {
+      const modal = document.getElementById('customModal');
+      document.getElementById('modalTitle').textContent = title;
+      document.getElementById('modalMessage').innerHTML = message;
+
+      const actions = document.getElementById('modalActions');
+      actions.innerHTML = '';
+
+      if (cancelText) {
+        const cancelBtn = document.createElement('button');
+        cancelBtn.className = 'px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition';
+        cancelBtn.textContent = cancelText;
+        cancelBtn.onclick = () => {
+          closeModal();
+          if (onCancel) onCancel();
+        };
+        actions.appendChild(cancelBtn);
+      }
+
+      const confirmBtn = document.createElement('button');
+      confirmBtn.className = isDanger
+        ? 'px-4 py-2.5 rounded-xl text-sm font-semibold text-white bg-rose-600 hover:bg-rose-700 transition shadow-sm'
+        : 'px-4 py-2.5 rounded-xl text-sm font-semibold text-white bg-brand-600 hover:bg-brand-700 transition shadow-sm';
+      confirmBtn.textContent = confirmText;
+      confirmBtn.onclick = () => {
+        closeModal();
+        if (onConfirm) onConfirm();
+      };
+      actions.appendChild(confirmBtn);
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeModal() {
+      const modal = document.getElementById('customModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function getCategoryMeta(catId) {
+      return CATEGORIES.find(c => c.id === catId) || { id: catId, name: catId, color: 'slate', icon: '📘' };
+    }
+
+    /**
+     * ============================================================================
+     * 4. RENDER NAVIGATION BARS
+     * ============================================================================
+     */
+    function renderNavigation() {
+      const desktopNav = document.getElementById('desktopNav');
+      const mobileNav = document.getElementById('mobileNav');
+
+      desktopNav.innerHTML = NAV_ITEMS.map(item => {
+        const isActive = state.activeTab === item.id;
+        return `
+          <button onclick="navigateTo('${item.id}')"
+            class="px-3.5 py-2 rounded-lg text-sm font-semibold transition flex items-center gap-1.5 ${
+              isActive
+                ? 'bg-white dark:bg-slate-900 text-brand-600 dark:text-brand-400 shadow-sm'
+                : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
+            }">
+            <span>${item.icon}</span>
+            <span>${item.label}</span>
+          </button>
+        `;
+      }).join('');
+
+      mobileNav.innerHTML = NAV_ITEMS.map(item => {
+        const isActive = state.activeTab === item.id;
+        return `
+          <button onclick="navigateTo('${item.id}')"
+            class="shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold transition flex items-center gap-1.5 border ${
+              isActive
+                ? 'bg-brand-600 text-white border-brand-600 shadow-sm'
+                : 'bg-slate-100 dark:bg-slate-800/90 text-slate-600 dark:text-slate-300 border-transparent'
+            }">
+            <span>${item.icon}</span>
+            <span>${item.label}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    /**
+     * ============================================================================
+     * 5. MAIN VIEW ROUTER
+     * ============================================================================
+     */
+    function renderCurrentView() {
+      const container = document.getElementById('appContainer');
+      switch (state.activeTab) {
+        case 'home':
+          container.innerHTML = renderHomeView();
+          break;
+        case 'materi':
+          container.innerHTML = renderMateriView();
+          break;
+        case 'latihan':
+          container.innerHTML = renderLatihanView();
+          break;
+        case 'tryout':
+          container.innerHTML = renderTryoutView();
+          break;
+        case 'flashcards':
+          container.innerHTML = renderFlashcardsView();
+          break;
+        case 'manage':
+          container.innerHTML = renderManageView();
+          break;
+        case 'history':
+          container.innerHTML = renderHistoryView();
+          break;
+        default:
+          container.innerHTML = renderHomeView();
+      }
+    }
+
+    /**
+     * ============================================================================
+     * 6. VIEW: BERANDA (PILIH MODE BELAJAR)
+     * ============================================================================
+     */
+    function renderHomeView() {
+      return `
+        <div class="space-y-10 animate-fade-up">
+          <!-- Hero Banner -->
+          <section class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-brand-700 via-brand-600 to-indigo-800 text-white p-6 sm:p-10 lg:p-12 shadow-xl shadow-brand-600/15">
+            <div class="relative z-10 max-w-3xl">
+              <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/15 backdrop-blur-sm text-xs sm:text-sm font-semibold mb-4">
+                <span>✨</span>
+                <span>Aplikasi Belajar All-in-One • Siap Pasang di Android</span>
+              </div>
+              <h1 class="font-display font-extrabold text-2xl sm:text-4xl lg:text-5xl tracking-tight leading-tight">
+                Mau Belajar Apa Hari Ini?
+              </h1>
+              <p class="mt-3 sm:mt-4 text-sm sm:text-lg text-indigo-100 leading-relaxed max-w-2xl">
+                Semua materi terstruktur, latihan soal dengan pembahasan instan, simulasi Try Out ber-timer (CBT), hingga flashcard hafalan tersedia dalam satu aplikasi. Pilih mode yang ingin Anda gunakan sekarang.
+              </p>
+              <div class="mt-6 sm:mt-8 flex flex-wrap items-center gap-3">
+                <button onclick="navigateTo('tryout')" class="px-5 py-3 rounded-xl bg-white text-brand-700 font-bold text-sm sm:text-base hover:bg-indigo-50 transition shadow-md flex items-center gap-2">
+                  <span>⏱️</span>
+                  <span>Mulai Simulasi Try Out</span>
+                </button>
+                <button onclick="navigateTo('latihan')" class="px-5 py-3 rounded-xl bg-brand-800/60 hover:bg-brand-800 text-white border border-white/25 font-semibold text-sm sm:text-base transition flex items-center gap-2">
+                  <span>✍️</span>
+                  <span>Latihan Soal Santai</span>
+                </button>
+                <button onclick="triggerAppInstall()" class="px-4 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-sm sm:text-base transition shadow-md flex items-center gap-2">
+                  <span>📲</span>
+                  <span>Pasang Aplikasi / APK</span>
+                </button>
+              </div>
+            </div>
+            <div class="hidden md:block absolute -right-16 -top-16 w-72 h-72 rounded-full bg-white/10 blur-2xl"></div>
+            <div class="hidden md:block absolute right-12 -bottom-24 w-80 h-80 rounded-full bg-indigo-400/20 blur-2xl"></div>
+          </section>
+
+          <!-- Mode Selector Grid -->
+          <section>
+            <div class="flex items-center justify-between mb-5">
+              <div>
+                <h2 class="font-display font-bold text-xl sm:text-2xl text-slate-900 dark:text-white">Pilih Mode yang Ingin Digunakan</h2>
+                <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">Sesuaikan metode belajar dengan target dan waktu Anda saat ini.</p>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+              <div onclick="navigateTo('materi')" class="cursor-pointer group bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-brand-500 dark:hover:border-brand-500 rounded-2xl p-6 transition-all hover:shadow-lg hover:-translate-y-1 flex flex-col justify-between">
+                <div>
+                  <div class="w-12 h-12 rounded-2xl bg-indigo-100 dark:bg-indigo-950/80 text-indigo-600 dark:text-indigo-400 flex items-center justify-center text-2xl mb-4 group-hover:scale-110 transition-transform">
+                    📚
+                  </div>
+                  <h3 class="font-display font-bold text-lg text-slate-900 dark:text-white">Ringkasan Materi</h3>
+                  <p class="mt-2 text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+                    Pelajari konsep inti, rumus cepat, dan strategi menjawab per subtes secara terstruktur.
+                  </p>
+                </div>
+                <div class="mt-5 pt-4 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs font-bold text-brand-600 dark:text-brand-400">
+                  <span>${state.materials.length} Modul Tersedia</span>
+                  <span class="group-hover:translate-x-1 transition-transform">Buka →</span>
+                </div>
+              </div>
+
+              <div onclick="navigateTo('latihan')" class="cursor-pointer group bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-emerald-500 dark:hover:border-emerald-500 rounded-2xl p-6 transition-all hover:shadow-lg hover:-translate-y-1 flex flex-col justify-between">
+                <div>
+                  <div class="w-12 h-12 rounded-2xl bg-emerald-100 dark:bg-emerald-950/80 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-2xl mb-4 group-hover:scale-110 transition-transform">
+                    ✍️
+                  </div>
+                  <h3 class="font-display font-bold text-lg text-slate-900 dark:text-white">Latihan Soal (Drill)</h3>
+                  <p class="mt-2 text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+                    Latihan tanpa batas waktu dengan koreksi otomatis dan pembahasan lengkap langsung setelah menjawab.
+                  </p>
+                </div>
+                <div class="mt-5 pt-4 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs font-bold text-emerald-600 dark:text-emerald-400">
+                  <span>${state.questions.length} Bank Soal</span>
+                  <span class="group-hover:translate-x-1 transition-transform">Latihan →</span>
+                </div>
+              </div>
+
+              <div onclick="navigateTo('tryout')" class="cursor-pointer group bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-amber-500 dark:hover:border-amber-500 rounded-2xl p-6 transition-all hover:shadow-lg hover:-translate-y-1 flex flex-col justify-between">
+                <div>
+                  <div class="w-12 h-12 rounded-2xl bg-amber-100 dark:bg-amber-950/80 text-amber-600 dark:text-amber-400 flex items-center justify-center text-2xl mb-4 group-hover:scale-110 transition-transform">
+                    ⏱️
+                  </div>
+                  <h3 class="font-display font-bold text-lg text-slate-900 dark:text-white">Simulasi Try Out</h3>
+                  <p class="mt-2 text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+                    Uji kesiapan dengan sistem CBT, hitung mundur waktu, navigasi nomor ragu-ragu, dan analisis skor.
+                  </p>
+                </div>
+                <div class="mt-5 pt-4 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs font-bold text-amber-600 dark:text-amber-400">
+                  <span>Mode Ujian CBT</span>
+                  <span class="group-hover:translate-x-1 transition-transform">Mulai TO →</span>
+                </div>
+              </div>
+
+              <div onclick="navigateTo('flashcards')" class="cursor-pointer group bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-rose-500 dark:hover:border-rose-500 rounded-2xl p-6 transition-all hover:shadow-lg hover:-translate-y-1 flex flex-col justify-between">
+                <div>
+                  <div class="w-12 h-12 rounded-2xl bg-rose-100 dark:bg-rose-950/80 text-rose-600 dark:text-rose-400 flex items-center justify-center text-2xl mb-4 group-hover:scale-110 transition-transform">
+                    🗂️
+                  </div>
+                  <h3 class="font-display font-bold text-lg text-slate-900 dark:text-white">Flashcard Hafalan</h3>
+                  <p class="mt-2 text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+                    Kartu bolak-balik interaktif untuk menghafal rumus cepat, kosakata baku, dan konsep penting.
+                  </p>
+                </div>
+                <div class="mt-5 pt-4 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs font-bold text-rose-600 dark:text-rose-400">
+                  <span>${state.flashcards.length} Kartu Aktif</span>
+                  <span class="group-hover:translate-x-1 transition-transform">Hafalkan →</span>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Browse by Subject -->
+          <section class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 sm:p-8">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-6">
+              <div>
+                <h2 class="font-display font-bold text-lg sm:text-xl text-slate-900 dark:text-white">Jelajahi Berdasarkan Bidang Materi</h2>
+                <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">Pilih bidang studi tertentu untuk langsung membuka materi atau latihan soalnya.</p>
+              </div>
+              <button onclick="navigateTo('manage')" class="self-start sm:self-auto px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-200 transition">
+                + Input Materi / Soal Kustom
+              </button>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              ${CATEGORIES.filter(c => c.id !== 'all').map(cat => {
+                const matCount = state.materials.filter(m => m.category === cat.id).length;
+                const qCount = state.questions.filter(q => q.category === cat.id).length;
+                return `
+                  <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/70 flex flex-col justify-between gap-4">
+                    <div class="flex items-center gap-3">
+                      <div class="w-11 h-11 rounded-xl bg-white dark:bg-slate-900 shadow-sm flex items-center justify-center text-xl">
+                        ${cat.icon}
+                      </div>
+                      <div>
+                        <h3 class="font-display font-bold text-sm sm:text-base text-slate-900 dark:text-white">${cat.name}</h3>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">${matCount} Modul • ${qCount} Soal</p>
+                      </div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                      <button onclick="navigateTo('materi', { category: '${cat.id}' })" class="py-2 px-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:border-brand-500 text-xs font-semibold text-slate-700 dark:text-slate-200 transition text-center">
+                        Baca Materi
+                      </button>
+                      <button onclick="navigateTo('latihan', { category: '${cat.id}' })" class="py-2 px-3 rounded-xl bg-brand-600 hover:bg-brand-700 text-xs font-semibold text-white transition text-center">
+                        Latihan Soal
+                      </button>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </section>
+        </div>
+      `;
+    }
+
+    /**
+     * ============================================================================
+     * 7. VIEW: MATERI BELAJAR
+     * ============================================================================
+     */
+    function renderMateriView() {
+      if (state.selectedMaterialId) {
+        const mat = state.materials.find(m => m.id === state.selectedMaterialId);
+        if (mat) {
+          const catMeta = getCategoryMeta(mat.category);
+          const isBookmarked = state.bookmarkedMaterials.includes(mat.id);
+          return `
+            <div class="max-w-4xl mx-auto space-y-6 animate-fade-up">
+              <div class="flex flex-wrap items-center justify-between gap-3">
+                <button onclick="closeMaterialReader()" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-sm font-semibold hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+                  <span>←</span>
+                  <span>Kembali ke Daftar Materi</span>
+                </button>
+
+                <div class="flex items-center gap-2">
+                  <button onclick="toggleBookmarkMaterial('${mat.id}')" class="px-3.5 py-2 rounded-xl border text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 ${
+                    isBookmarked
+                      ? 'bg-amber-50 dark:bg-amber-950/60 border-amber-300 dark:border-amber-700 text-amber-700 dark:text-amber-300'
+                      : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300'
+                  }">
+                    <span>${isBookmarked ? '★ Tersimpan' : '☆ Simpan Materi'}</span>
+                  </button>
+                  <button onclick="navigateTo('latihan', { category: '${mat.category}' })" class="px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs sm:text-sm font-semibold transition shadow-sm">
+                    Latihan Soal Topik Ini →
+                  </button>
+                </div>
+              </div>
+
+              <article class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 sm:p-10 shadow-sm">
+                <div class="flex flex-wrap items-center gap-2 text-xs font-semibold mb-4">
+                  <span class="px-3 py-1 rounded-full bg-brand-50 dark:bg-brand-950 text-brand-700 dark:text-brand-300">
+                    ${catMeta.icon} ${catMeta.name}
+                  </span>
+                  <span class="px-3 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+                    ⏱️ ${mat.readTime}
+                  </span>
+                  <span class="px-3 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300">
+                    Level: ${mat.level}
+                  </span>
+                </div>
+
+                <h1 class="font-display font-extrabold text-2xl sm:text-3xl text-slate-900 dark:text-white leading-snug">
+                  ${mat.title}
+                </h1>
+                <p class="mt-3 text-sm sm:text-base text-slate-600 dark:text-slate-400 leading-relaxed border-b border-slate-100 dark:border-slate-800 pb-6">
+                  ${mat.summary}
+                </p>
+
+                <div class="mt-6 space-y-6">
+                  ${mat.content.map(sec => `
+                    <div class="space-y-2">
+                      <h2 class="font-display font-bold text-lg text-slate-900 dark:text-white">${sec.heading}</h2>
+                      <p class="text-sm sm:text-base text-slate-700 dark:text-slate-300 leading-relaxed">${sec.body}</p>
+                    </div>
+                  `).join('')}
+                </div>
+
+                ${mat.formulas && mat.formulas.length > 0 ? `
+                  <div class="mt-8 p-5 rounded-2xl bg-indigo-50/80 dark:bg-indigo-950/40 border border-indigo-200/80 dark:border-indigo-800/60">
+                    <h3 class="font-display font-bold text-sm uppercase tracking-wider text-indigo-800 dark:text-indigo-300 mb-3 flex items-center gap-2">
+                      <span>💡</span>
+                      <span>Catatan Penting & Rumus Cepat</span>
+                    </h3>
+                    <ul class="space-y-2">
+                      ${mat.formulas.map(f => `
+                        <li class="text-sm font-medium text-slate-800 dark:text-slate-200 bg-white/80 dark:bg-slate-900/80 px-3.5 py-2 rounded-xl border border-indigo-100 dark:border-indigo-900/50">
+                          ${f}
+                        </li>
+                      `).join('')}
+                    </ul>
+                  </div>
+                ` : ''}
+
+                <div class="mt-8 pt-6 border-t border-slate-100 dark:border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-4">
+                  <span class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">Sudah selesai membaca materi ini?</span>
+                  <button onclick="markMaterialFinished('${mat.id}', '${mat.category}')" class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold transition shadow-sm">
+                    ✓ Tandai Selesai & Lanjut Latihan Soal
+                  </button>
+                </div>
+              </article>
+            </div>
+          `;
+        }
+      }
+
+      const filtered = state.materials.filter(m => {
+        const matchCat = state.materiFilter === 'all' || m.category === state.materiFilter;
+        const q = state.materiSearch.toLowerCase();
+        const matchSearch = !q || m.title.toLowerCase().includes(q) || m.summary.toLowerCase().includes(q);
+        return matchCat && matchSearch;
+      });
+
+      return `
+        <div class="space-y-6 animate-fade-up">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div>
+              <h1 class="font-display font-extrabold text-2xl sm:text-3xl text-slate-900 dark:text-white">Materi & Ringkasan Belajar</h1>
+              <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">Pilih modul materi di bawah untuk dibaca, atau gunakan pencarian topik.</p>
+            </div>
+
+            <div class="relative w-full md:w-72">
+              <input type="text" value="${state.materiSearch}" oninput="updateMateriSearch(this.value)"
+                placeholder="Cari judul atau topik materi..."
+                class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500" />
+              <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
+              </svg>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+            ${CATEGORIES.map(cat => `
+              <button onclick="setMateriFilter('${cat.id}')"
+                class="shrink-0 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition border ${
+                  state.materiFilter === cat.id
+                    ? 'bg-brand-600 text-white border-brand-600 shadow-sm'
+                    : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-800 hover:border-brand-400'
+                }">
+                ${cat.icon} ${cat.name}
+              </button>
+            `).join('')}
+          </div>
+
+          ${filtered.length === 0 ? `
+            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-10 text-center">
+              <p class="text-slate-500 dark:text-slate-400 text-sm">Tidak ada materi yang cocok dengan filter pencarian Anda.</p>
+              <button onclick="setMateriFilter('all'); updateMateriSearch('');" class="mt-4 px-4 py-2 rounded-xl bg-brand-600 text-white text-xs font-semibold">Reset Filter</button>
+            </div>
+          ` : `
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+              ${filtered.map(mat => {
+                const catMeta = getCategoryMeta(mat.category);
+                const isBookmarked = state.bookmarkedMaterials.includes(mat.id);
+                return `
+                  <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-brand-500 rounded-2xl p-6 flex flex-col justify-between transition shadow-sm hover:shadow-md">
+                    <div>
+                      <div class="flex items-center justify-between gap-2 mb-3">
+                        <span class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-semibold text-slate-700 dark:text-slate-300">
+                          ${catMeta.icon} ${catMeta.name}
+                        </span>
+                        <button onclick="toggleBookmarkMaterial('${mat.id}')" class="text-lg leading-none ${isBookmarked ? 'text-amber-500' : 'text-slate-300 dark:text-slate-600 hover:text-amber-400'}" title="Simpan Materi">
+                          ${isBookmarked ? '★' : '☆'}
+                        </button>
+                      </div>
+                      <h3 onclick="openMaterialReader('${mat.id}')" class="cursor-pointer font-display font-bold text-lg text-slate-900 dark:text-white hover:text-brand-600 dark:hover:text-brand-400 transition leading-snug">
+                        ${mat.title}
+                      </h3>
+                      <p class="mt-2 text-xs sm:text-sm text-slate-600 dark:text-slate-400 line-clamp-3 leading-relaxed">
+                        ${mat.summary}
+                      </p>
+                    </div>
+
+                    <div class="mt-6 pt-4 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
+                      <span class="text-xs text-slate-500 dark:text-slate-400">⏱️ ${mat.readTime} • ${mat.level}</span>
+                      <button onclick="openMaterialReader('${mat.id}')" class="px-3.5 py-2 rounded-xl bg-brand-50 dark:bg-brand-950/70 text-brand-700 dark:text-brand-300 hover:bg-brand-600 hover:text-white text-xs font-bold transition">
+                        Baca Modul →
+                      </button>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    function setMateriFilter(catId) {
+      state.materiFilter = catId;
+      renderCurrentView();
+    }
+    function updateMateriSearch(val) {
+      state.materiSearch = val;
+      renderCurrentView();
+    }
+    function openMaterialReader(id) {
+      state.selectedMaterialId = id;
+      renderCurrentView();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    function closeMaterialReader() {
+      state.selectedMaterialId = null;
+      renderCurrentView();
+    }
+    function toggleBookmarkMaterial(id) {
+      const idx = state.bookmarkedMaterials.indexOf(id);
+      if (idx > -1) {
+        state.bookmarkedMaterials.splice(idx, 1);
+        showToast('Materi dihapus dari daftar simpan.');
+      } else {
+        state.bookmarkedMaterials.push(id);
+        showToast('Materi disimpan ke favorit!', 'success');
+      }
+      savePersistentData();
+      renderCurrentView();
+    }
+    function markMaterialFinished(matId, category) {
+      addPoints(15, 'Selesai membaca modul materi!');
+      state.selectedMaterialId = null;
+      navigateTo('latihan', { category });
+    }
+
+    /**
+     * ============================================================================
+     * 8. VIEW: LATIHAN SOAL
+     * ============================================================================
+     */
+    function resetPracticeSession(category = state.practice.category, difficulty = state.practice.difficulty, shouldRender = true) {
+      const pool = state.questions.filter(q => {
+        const matchCat = category === 'all' || q.category === category;
+        const matchDiff = difficulty === 'all' || q.difficulty === difficulty;
+        return matchCat && matchDiff;
+      });
+
+      state.practice = {
+        category,
+        difficulty,
+        filteredQuestions: pool,
+        currentIndex: 0,
+        selectedOption: null,
+        isAnswered: false,
+        scoreCount: 0,
+        answeredCount: 0,
+        streak: 0
+      };
+
+      if (shouldRender) renderCurrentView();
+    }
+
+    function renderLatihanView() {
+      const p = state.practice;
+      const currentQ = p.filteredQuestions[p.currentIndex];
+
+      return `
+        <div class="max-w-4xl mx-auto space-y-6 animate-fade-up">
+          <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-5 sm:p-6 shadow-sm">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-slate-100 dark:border-slate-800">
+              <div>
+                <h1 class="font-display font-extrabold text-xl sm:text-2xl text-slate-900 dark:text-white flex items-center gap-2">
+                  <span>✍️</span>
+                  <span>Latihan Soal & Pembahasan Instan</span>
+                </h1>
+                <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">Pilih topik dan tingkat kesulitan, jawab soal, dan pelajari pembahasannya langsung.</p>
+              </div>
+
+              <div class="flex items-center gap-2.5 self-start sm:self-auto">
+                <div class="px-3 py-1.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 text-xs font-bold text-emerald-700 dark:text-emerald-300">
+                  Benar: ${p.scoreCount}/${p.answeredCount}
+                </div>
+                <div class="px-3 py-1.5 rounded-xl bg-amber-50 dark:bg-amber-950/60 border border-amber-200 dark:border-amber-800 text-xs font-bold text-amber-700 dark:text-amber-300">
+                  🔥 Streak: ${p.streak}
+                </div>
+              </div>
+            </div>
+
+            <div class="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">Bidang Materi</label>
+                <select onchange="resetPracticeSession(this.value, state.practice.difficulty)" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-brand-500">
+                  ${CATEGORIES.map(c => `<option value="${c.id}" ${p.category === c.id ? 'selected' : ''}>${c.icon} ${c.name}</option>`).join('')}
+                </select>
+              </div>
+
+              <div>
+                <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">Tingkat Kesulitan</label>
+                <select onchange="resetPracticeSession(state.practice.category, this.value)" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-brand-500">
+                  <option value="all" ${p.difficulty === 'all' ? 'selected' : ''}>Semua Level</option>
+                  <option value="Mudah" ${p.difficulty === 'Mudah' ? 'selected' : ''}>Mudah</option>
+                  <option value="Sedang" ${p.difficulty === 'Sedang' ? 'selected' : ''}>Sedang</option>
+                  <option value="HOTS" ${p.difficulty === 'HOTS' ? 'selected' : ''}>HOTS (Penalaran Tinggi)</option>
+                </select>
+              </div>
+
+              <div class="flex items-end">
+                <button onclick="shufflePracticeQuestions()" class="w-full px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-sm font-semibold text-slate-700 dark:text-slate-200 transition flex items-center justify-center gap-2">
+                  <span>🔀</span>
+                  <span>Acak Urutan Soal</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          ${!currentQ ? `
+            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-10 text-center space-y-3">
+              <p class="text-slate-500 dark:text-slate-400 text-sm">Belum ada soal untuk kombinasi filter ini.</p>
+              <button onclick="resetPracticeSession('all', 'all')" class="px-4 py-2 rounded-xl bg-brand-600 text-white text-xs font-semibold">Tampilkan Semua Soal</button>
+            </div>
+          ` : `
+            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 sm:p-8 shadow-sm space-y-6">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                  <span class="px-3 py-1 rounded-lg bg-brand-50 dark:bg-brand-950 text-brand-700 dark:text-brand-300 text-xs font-bold">
+                    Soal ${p.currentIndex + 1} dari ${p.filteredQuestions.length}
+                  </span>
+                  <span class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-xs font-semibold">
+                    ${getCategoryMeta(currentQ.category).name}
+                  </span>
+                </div>
+                <span class="px-2.5 py-1 rounded-lg text-xs font-bold ${
+                  currentQ.difficulty === 'HOTS'
+                    ? 'bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400'
+                    : currentQ.difficulty === 'Sedang'
+                    ? 'bg-amber-50 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400'
+                    : 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400'
+                }">
+                  Level: ${currentQ.difficulty}
+                </span>
+              </div>
+
+              <p class="text-base sm:text-lg font-medium text-slate-900 dark:text-slate-100 leading-relaxed">
+                ${currentQ.question}
+              </p>
+
+              <div class="space-y-3">
+                ${currentQ.options.map((opt, idx) => {
+                  const letters = ['A', 'B', 'C', 'D', 'E'];
+                  let optionStyle = 'bg-slate-50 dark:bg-slate-800/70 border-slate-200 dark:border-slate-700 hover:border-brand-500 text-slate-800 dark:text-slate-200';
+                  let badgeStyle = 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700';
+
+                  if (p.isAnswered) {
+                    if (idx === currentQ.answer) {
+                      optionStyle = 'bg-emerald-50 dark:bg-emerald-950/60 border-emerald-500 text-emerald-900 dark:text-emerald-100 ring-1 ring-emerald-500';
+                      badgeStyle = 'bg-emerald-600 text-white border-emerald-600';
+                    } else if (idx === p.selectedOption && idx !== currentQ.answer) {
+                      optionStyle = 'bg-rose-50 dark:bg-rose-950/60 border-rose-500 text-rose-900 dark:text-rose-100';
+                      badgeStyle = 'bg-rose-600 text-white border-rose-600';
+                    } else {
+                      optionStyle = 'bg-slate-50/50 dark:bg-slate-800/30 border-slate-200/60 dark:border-slate-800 opacity-65';
+                    }
+                  }
+
+                  return `
+                    <button onclick="submitPracticeAnswer(${idx})" ${p.isAnswered ? 'disabled' : ''}
+                      class="w-full text-left p-4 rounded-2xl border transition flex items-start gap-3.5 ${optionStyle}">
+                      <span class="w-8 h-8 rounded-xl border flex items-center justify-center font-display font-bold text-sm shrink-0 ${badgeStyle}">
+                        ${letters[idx]}
+                      </span>
+                      <span class="pt-1 text-sm sm:text-base leading-snug">${opt}</span>
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+
+              ${p.isAnswered ? `
+                <div class="p-5 rounded-2xl border animate-fade-up ${
+                  p.selectedOption === currentQ.answer
+                    ? 'bg-emerald-50/80 dark:bg-emerald-950/30 border-emerald-200 dark:border-emerald-800'
+                    : 'bg-amber-50/80 dark:bg-amber-950/30 border-amber-200 dark:border-amber-800'
+                }">
+                  <div class="flex items-center gap-2 font-display font-bold text-sm sm:text-base ${
+                    p.selectedOption === currentQ.answer ? 'text-emerald-700 dark:text-emerald-300' : 'text-amber-800 dark:text-amber-300'
+                  }">
+                    <span>${p.selectedOption === currentQ.answer ? '🎉 Jawaban Tepat!' : '💡 Kurang Tepat — Kunci: ' + ['A','B','C','D','E'][currentQ.answer]}</span>
+                  </div>
+                  <p class="mt-2 text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
+                    <strong>Pembahasan:</strong> ${currentQ.explanation}
+                  </p>
+                </div>
+              ` : ''}
+
+              <div class="pt-4 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-3">
+                <button onclick="prevPracticeQuestion()" ${p.currentIndex === 0 ? 'disabled' : ''}
+                  class="px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-semibold disabled:opacity-40 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
+                  ← Sebelumnya
+                </button>
+
+                <button onclick="nextPracticeQuestion()"
+                  class="px-5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-bold transition shadow-sm">
+                  ${p.currentIndex < p.filteredQuestions.length - 1 ? 'Soal Berikutnya →' : 'Ulangi dari Awal ↻'}
+                </button>
+              </div>
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    function submitPracticeAnswer(optionIdx) {
+      const p = state.practice;
+      if (p.isAnswered) return;
+
+      const currentQ = p.filteredQuestions[p.currentIndex];
+      p.selectedOption = optionIdx;
+      p.isAnswered = true;
+      p.answeredCount += 1;
+
+      if (optionIdx === currentQ.answer) {
+        p.scoreCount += 1;
+        p.streak += 1;
+        addPoints(10, 'Jawaban latihan benar!');
+      } else {
+        p.streak = 0;
+      }
+
+      renderCurrentView();
+    }
+
+    function nextPracticeQuestion() {
+      const p = state.practice;
+      if (p.currentIndex < p.filteredQuestions.length - 1) {
+        p.currentIndex += 1;
+      } else {
+        p.currentIndex = 0;
+        showToast('Sesi latihan selesai! Mengulang dari soal pertama.');
+      }
+      p.selectedOption = null;
+      p.isAnswered = false;
+      renderCurrentView();
+    }
+
+    function prevPracticeQuestion() {
+      const p = state.practice;
+      if (p.currentIndex > 0) {
+        p.currentIndex -= 1;
+        p.selectedOption = null;
+        p.isAnswered = false;
+        renderCurrentView();
+      }
+    }
+
+    function shufflePracticeQuestions() {
+      const arr = [...state.practice.filteredQuestions];
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      state.practice.filteredQuestions = arr;
+      state.practice.currentIndex = 0;
+      state.practice.selectedOption = null;
+      state.practice.isAnswered = false;
+      showToast('Urutan soal berhasil diacak!');
+      renderCurrentView();
+    }
+
+    /**
+     * ============================================================================
+     * 9. VIEW: SIMULASI TRY OUT (CBT)
+     * ============================================================================
+     */
+    function renderTryoutView() {
+      const to = state.tryout;
+
+      if (to.status === 'setup') {
+        return `
+          <div class="max-w-3xl mx-auto space-y-6 animate-fade-up">
+            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 sm:p-10 shadow-sm">
+              <div class="w-14 h-14 rounded-2xl bg-amber-100 dark:bg-amber-950/80 text-amber-600 dark:text-amber-400 flex items-center justify-center text-3xl mb-5">
+                ⏱️
+              </div>
+              <h1 class="font-display font-extrabold text-2xl sm:text-3xl text-slate-900 dark:text-white">
+                Simulasi Try Out (CBT)
+              </h1>
+              <p class="mt-2 text-sm sm:text-base text-slate-600 dark:text-slate-400 leading-relaxed">
+                Uji kemampuan manajemen waktu dan ketepatan menjawab Anda. Selama Try Out berlangsung, pembahasan disembunyikan hingga Anda menekan tombol <strong>Selesai Ujian</strong>.
+              </p>
+
+              <div class="mt-8 space-y-5">
+                <div>
+                  <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">1. Pilih Paket / Cakupan Materi Try Out</label>
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    ${CATEGORIES.map(c => {
+                      const count = c.id === 'all' ? state.questions.length : state.questions.filter(q => q.category === c.id).length;
+                      const isSelected = to.category === c.id;
+                      return `
+                        <button onclick="selectTryoutCategory('${c.id}')"
+                          class="p-4 rounded-2xl border text-left transition flex items-center justify-between ${
+                            isSelected
+                              ? 'bg-brand-50/80 dark:bg-brand-950/60 border-brand-600 ring-1 ring-brand-600'
+                              : 'bg-slate-50 dark:bg-slate-800/60 border-slate-200 dark:border-slate-700 hover:border-brand-400'
+                          }">
+                          <div class="flex items-center gap-3">
+                            <span class="text-xl">${c.icon}</span>
+                            <div>
+                              <span class="block font-display font-bold text-sm text-slate-900 dark:text-white">${c.name}</span>
+                              <span class="text-xs text-slate-500 dark:text-slate-400">${count} Soal Tersedia</span>
+                            </div>
+                          </div>
+                          <span class="w-5 h-5 rounded-full border flex items-center justify-center text-xs ${isSelected ? 'bg-brand-600 border-brand-600 text-white' : 'border-slate-300 dark:border-slate-600'}">
+                            ${isSelected ? '✓' : ''}
+                          </span>
+                        </button>
+                      `;
+                    }).join('')}
+                  </div>
+                </div>
+
+                <div>
+                  <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">2. Pilih Durasi Pengerjaan</label>
+                  <div class="grid grid-cols-3 gap-3">
+                    ${[10, 20, 45].map(mins => `
+                      <button onclick="selectTryoutDuration(${mins})"
+                        class="py-3 px-4 rounded-2xl border font-display font-bold text-sm transition ${
+                          to.durationMinutes === mins
+                            ? 'bg-brand-600 text-white border-brand-600 shadow-sm'
+                            : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-brand-400'
+                        }">
+                        ${mins} Menit
+                      </button>
+                    `).join('')}
+                  </div>
+                </div>
+
+                <div class="pt-4">
+                  <button onclick="startTryoutSession()" class="w-full py-4 rounded-2xl bg-gradient-to-r from-brand-600 to-indigo-600 hover:from-brand-700 hover:to-indigo-700 text-white font-display font-bold text-base shadow-lg shadow-brand-600/20 transition">
+                    Mulai Ujian Try Out Sekarang →
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      if (to.status === 'running') {
+        const currentQ = to.questions[to.currentIndex];
+        const answeredTotal = Object.keys(to.answers).length;
+        const minutes = Math.floor(to.timeLeftSeconds / 60);
+        const seconds = to.timeLeftSeconds % 60;
+        const formattedTime = `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+        const isLowTime = to.timeLeftSeconds <= 60;
+
+        return `
+          <div class="space-y-5 animate-fade-up">
+            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3 shadow-sm">
+              <div class="flex items-center gap-3">
+                <span class="px-3 py-1.5 rounded-xl bg-brand-50 dark:bg-brand-950 text-brand-700 dark:text-brand-300 font-display font-bold text-xs sm:text-sm">
+                  ${to.packageTitle}
+                </span>
+                <span class="hidden sm:inline text-xs font-semibold text-slate-500 dark:text-slate-400">
+                  Terjawab: ${answeredTotal}/${to.questions.length}
+                </span>
+              </div>
+
+              <div class="flex items-center gap-2.5">
+                <div id="tryoutTimerDisplay" class="px-4 py-2 rounded-xl font-mono font-bold text-sm sm:text-base flex items-center gap-2 border ${
+                  isLowTime
+                    ? 'bg-rose-50 dark:bg-rose-950 border-rose-300 dark:border-rose-700 text-rose-600 dark:text-rose-400 animate-pulse'
+                    : 'bg-slate-100 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white'
+                }">
+                  <span>⏱️</span>
+                  <span>${formattedTime}</span>
+                </div>
+
+                <button onclick="toggleMobileTryoutPalette()" class="lg:hidden px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold text-slate-700 dark:text-slate-200">
+                  Nomor (${answeredTotal}/${to.questions.length})
+                </button>
+
+                <button onclick="confirmFinishTryout()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold transition shadow-sm">
+                  Selesai Ujian
+                </button>
+              </div>
+            </div>
+
+            ${to.showMobilePalette ? `
+              <div class="lg:hidden bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 animate-fade-up">
+                <div class="flex items-center justify-between mb-3">
+                  <span class="font-display font-bold text-sm">Navigasi Nomor Soal</span>
+                  <button onclick="toggleMobileTryoutPalette()" class="text-xs text-slate-500">Tutup ✕</button>
+                </div>
+                ${renderTryoutPaletteGrid()}
+              </div>
+            ` : ''}
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+              <div class="lg:col-span-8 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 sm:p-8 shadow-sm flex flex-col justify-between space-y-6">
+                <div class="space-y-5">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="font-display font-bold text-sm sm:text-base text-brand-600 dark:text-brand-400">
+                      Soal Nomor ${to.currentIndex + 1} <span class="text-slate-400 font-normal">/ ${to.questions.length}</span>
+                    </span>
+                    <span class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-semibold text-slate-600 dark:text-slate-300">
+                      ${getCategoryMeta(currentQ.category).name}
+                    </span>
+                  </div>
+
+                  <p class="text-base sm:text-lg font-medium text-slate-900 dark:text-slate-100 leading-relaxed">
+                    ${currentQ.question}
+                  </p>
+
+                  <div class="space-y-3 pt-2">
+                    ${currentQ.options.map((opt, idx) => {
+                      const letters = ['A', 'B', 'C', 'D', 'E'];
+                      const isChosen = to.answers[to.currentIndex] === idx;
+                      return `
+                        <button onclick="selectTryoutOption(${idx})"
+                          class="w-full text-left p-4 rounded-2xl border transition flex items-start gap-3.5 ${
+                            isChosen
+                              ? 'bg-brand-50 dark:bg-brand-950/70 border-brand-600 ring-1 ring-brand-600 text-slate-900 dark:text-white'
+                              : 'bg-slate-50 dark:bg-slate-800/70 border-slate-200 dark:border-slate-700 hover:border-brand-400 text-slate-800 dark:text-slate-200'
+                          }">
+                          <span class="w-8 h-8 rounded-xl border flex items-center justify-center font-display font-bold text-sm shrink-0 ${
+                            isChosen
+                              ? 'bg-brand-600 border-brand-600 text-white'
+                              : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300'
+                          }">
+                            ${letters[idx]}
+                          </span>
+                          <span class="pt-1 text-sm sm:text-base leading-snug">${opt}</span>
+                        </button>
+                      `;
+                    }).join('')}
+                  </div>
+                </div>
+
+                <div class="pt-5 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
+                  <button onclick="jumpTryoutQuestion(${to.currentIndex - 1})" ${to.currentIndex === 0 ? 'disabled' : ''}
+                    class="px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs sm:text-sm font-semibold disabled:opacity-40 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
+                    ← Sebelumnya
+                  </button>
+
+                  <button onclick="toggleTryoutFlag()"
+                    class="px-4 py-2.5 rounded-xl border text-xs sm:text-sm font-bold transition ${
+                      to.flags[to.currentIndex]
+                        ? 'bg-amber-400 border-amber-500 text-slate-950'
+                        : 'bg-amber-50 dark:bg-amber-950/50 border-amber-300 dark:border-amber-700 text-amber-700 dark:text-amber-300'
+                    }">
+                    ${to.flags[to.currentIndex] ? '🚩 Ditandai Ragu-Ragu' : '🏳️ Ragu-Ragu'}
+                  </button>
+
+                  ${to.currentIndex < to.questions.length - 1 ? `
+                    <button onclick="jumpTryoutQuestion(${to.currentIndex + 1})"
+                      class="px-5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs sm:text-sm font-bold transition shadow-sm">
+                      Selanjutnya →
+                    </button>
+                  ` : `
+                    <button onclick="confirmFinishTryout()"
+                      class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold transition shadow-sm">
+                      Kumpulkan Jawaban ✓
+                    </button>
+                  `}
+                </div>
+              </div>
+
+              <aside class="hidden lg:block lg:col-span-4 space-y-4">
+                <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 shadow-sm sticky top-24">
+                  <h3 class="font-display font-bold text-base text-slate-900 dark:text-white mb-4">Navigasi Nomor Soal</h3>
+                  ${renderTryoutPaletteGrid()}
+                  <div class="mt-5 pt-4 border-t border-slate-100 dark:border-slate-800 space-y-2 text-xs text-slate-500 dark:text-slate-400">
+                    <div class="flex items-center gap-2"><span class="w-3.5 h-3.5 rounded bg-emerald-500 inline-block"></span> Sudah Dijawab</div>
+                    <div class="flex items-center gap-2"><span class="w-3.5 h-3.5 rounded bg-amber-400 inline-block"></span> Ragu-ragu</div>
+                    <div class="flex items-center gap-2"><span class="w-3.5 h-3.5 rounded bg-slate-200 dark:bg-slate-700 inline-block"></span> Belum Dijawab</div>
+                  </div>
+                </div>
+              </aside>
+            </div>
+          </div>
+        `;
+      }
+
+      const res = to.lastResult;
+      return `
+        <div class="max-w-4xl mx-auto space-y-6 animate-fade-up">
+          <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 sm:p-10 shadow-sm text-center">
+            <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-300 text-xs font-bold mb-3">
+              <span>🎉 Try Out Selesai</span>
+            </div>
+            <h1 class="font-display font-extrabold text-2xl sm:text-3xl text-slate-900 dark:text-white">
+              Hasil Evaluasi ${res.title}
+            </h1>
+
+            <div class="mt-6 grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 max-w-2xl mx-auto">
+              <div class="p-4 rounded-2xl bg-brand-50 dark:bg-brand-950/50 border border-brand-200 dark:border-brand-800">
+                <span class="block text-xs font-semibold text-brand-600 dark:text-brand-400">Skor IRT (0-1000)</span>
+                <span class="font-display font-extrabold text-2xl sm:text-3xl text-brand-700 dark:text-brand-300 mt-1 block">${res.irtScore}</span>
+              </div>
+              <div class="p-4 rounded-2xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800">
+                <span class="block text-xs font-semibold text-emerald-600 dark:text-emerald-400">Jawaban Benar</span>
+                <span class="font-display font-extrabold text-2xl sm:text-3xl text-emerald-700 dark:text-emerald-300 mt-1 block">${res.correct}/${res.total}</span>
+              </div>
+              <div class="p-4 rounded-2xl bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-800">
+                <span class="block text-xs font-semibold text-amber-600 dark:text-amber-400">Akurasi</span>
+                <span class="font-display font-extrabold text-2xl sm:text-3xl text-amber-700 dark:text-amber-300 mt-1 block">${res.accuracy}%</span>
+              </div>
+              <div class="p-4 rounded-2xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+                <span class="block text-xs font-semibold text-slate-500 dark:text-slate-400">Waktu Terpakai</span>
+                <span class="font-display font-extrabold text-xl sm:text-2xl text-slate-800 dark:text-slate-100 mt-1 block">${res.timeSpentFormatted}</span>
+              </div>
+            </div>
+
+            <div class="mt-8 text-left max-w-2xl mx-auto">
+              <h3 class="font-display font-bold text-sm uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-3">Analisis Per Subtes</h3>
+              <div class="space-y-3">
+                ${res.breakdown.map(b => `
+                  <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700">
+                    <div class="flex justify-between text-xs sm:text-sm font-semibold mb-1.5">
+                      <span>${b.icon} ${b.name}</span>
+                      <span>${b.correct}/${b.total} Benar (${b.pct}%)</span>
+                    </div>
+                    <div class="w-full h-2 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
+                      <div class="h-full bg-brand-600 rounded-full" style="width: ${b.pct}%"></div>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+
+            <div class="mt-8 flex flex-wrap items-center justify-center gap-3">
+              <button onclick="resetTryoutToSetup()" class="px-5 py-3 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-bold transition shadow-sm">
+                ↻ Ulangi / Pilih Paket Try Out Lain
+              </button>
+              <button onclick="navigateTo('home')" class="px-5 py-3 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-sm font-semibold transition">
+                Kembali ke Beranda
+              </button>
+            </div>
+          </div>
+
+          <div class="space-y-4">
+            <h2 class="font-display font-bold text-xl text-slate-900 dark:text-white">Pembahasan Lengkap Semua Soal</h2>
+            ${res.details.map((item, index) => {
+              const letters = ['A', 'B', 'C', 'D', 'E'];
+              const userAnsText = item.userAnswer !== undefined ? `${letters[item.userAnswer]}. ${item.q.options[item.userAnswer]}` : 'Tidak Dijawab';
+              const correctAnsText = `${letters[item.q.answer]}. ${item.q.options[item.q.answer]}`;
+              return `
+                <div class="bg-white dark:bg-slate-900 border ${item.isCorrect ? 'border-emerald-200 dark:border-emerald-800/70' : 'border-rose-200 dark:border-rose-800/70'} rounded-2xl p-5 sm:p-6 space-y-3">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="font-display font-bold text-sm text-slate-900 dark:text-white">Nomor ${index + 1} • ${getCategoryMeta(item.q.category).name}</span>
+                    <span class="px-3 py-1 rounded-full text-xs font-bold ${item.isCorrect ? 'bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300' : 'bg-rose-100 dark:bg-rose-950 text-rose-700 dark:text-rose-300'}">
+                      ${item.isCorrect ? '✓ Benar' : '✕ Salah'}
+                    </span>
+                  </div>
+                  <p class="text-sm sm:text-base text-slate-800 dark:text-slate-200 leading-relaxed">${item.q.question}</p>
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs sm:text-sm pt-1">
+                    <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800">
+                      <span class="text-slate-400 block text-[11px] font-bold uppercase">Jawaban Anda</span>
+                      <span class="font-semibold ${item.isCorrect ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}">${userAnsText}</span>
+                    </div>
+                    <div class="p-3 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/40">
+                      <span class="text-emerald-600 dark:text-emerald-400 block text-[11px] font-bold uppercase">Kunci Jawaban</span>
+                      <span class="font-semibold text-emerald-800 dark:text-emerald-200">${correctAnsText}</span>
+                    </div>
+                  </div>
+                  <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 bg-slate-50 dark:bg-slate-800/60 p-3.5 rounded-xl leading-relaxed">
+                    <strong>Pembahasan:</strong> ${item.q.explanation}
+                  </p>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderTryoutPaletteGrid() {
+      const to = state.tryout;
+      return `
+        <div class="grid grid-cols-5 gap-2">
+          ${to.questions.map((_, idx) => {
+            const isCurrent = idx === to.currentIndex;
+            const isAnswered = to.answers[idx] !== undefined;
+            const isFlagged = !!to.flags[idx];
+
+            let btnClass = 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700';
+            if (isFlagged) {
+              btnClass = 'bg-amber-400 text-slate-950 border-amber-500';
+            } else if (isAnswered) {
+              btnClass = 'bg-emerald-500 text-white border-emerald-600';
+            }
+
+            if (isCurrent) {
+              btnClass += ' ring-2 ring-brand-600 ring-offset-2 dark:ring-offset-slate-900';
+            }
+
+            return `
+              <button onclick="jumpTryoutQuestion(${idx})"
+                class="h-10 rounded-xl border font-display font-bold text-xs transition ${btnClass}">
+                ${idx + 1}
+              </button>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    function selectTryoutCategory(catId) {
+      state.tryout.category = catId;
+      renderCurrentView();
+    }
+
+    function selectTryoutDuration(mins) {
+      state.tryout.durationMinutes = mins;
+      renderCurrentView();
+    }
+
+    function startTryoutSession() {
+      const to = state.tryout;
+      let pool = to.category === 'all'
+        ? [...state.questions]
+        : state.questions.filter(q => q.category === to.category);
+
+      if (pool.length === 0) {
+        showToast('Tidak ada soal pada kategori ini.', 'error');
+        return;
+      }
+
+      for (let i = pool.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [pool[i], pool[j]] = [pool[j], pool[i]];
+      }
+
+      const catMeta = getCategoryMeta(to.category);
+      to.packageTitle = `Try Out ${catMeta.name}`;
+      to.questions = pool;
+      to.answers = {};
+      to.flags = {};
+      to.currentIndex = 0;
+      to.timeLeftSeconds = to.durationMinutes * 60;
+      to.status = 'running';
+      to.showMobilePalette = false;
+
+      if (to.timerInterval) clearInterval(to.timerInterval);
+      to.timerInterval = setInterval(() => {
+        if (state.tryout.status !== 'running') {
+          clearInterval(state.tryout.timerInterval);
+          return;
+        }
+        state.tryout.timeLeftSeconds -= 1;
+        if (state.tryout.timeLeftSeconds <= 0) {
+          clearInterval(state.tryout.timerInterval);
+          finalizeTryoutSession(true);
+        } else {
+          const timerEl = document.getElementById('tryoutTimerDisplay');
+          if (timerEl) {
+            const m = Math.floor(state.tryout.timeLeftSeconds / 60);
+            const s = state.tryout.timeLeftSeconds % 60;
+            timerEl.innerHTML = `<span>⏱️</span><span>${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}</span>`;
+          }
+        }
+      }, 1000);
+
+      renderCurrentView();
+    }
+
+    function selectTryoutOption(optIdx) {
+      state.tryout.answers[state.tryout.currentIndex] = optIdx;
+      renderCurrentView();
+    }
+
+    function toggleTryoutFlag() {
+      const idx = state.tryout.currentIndex;
+      state.tryout.flags[idx] = !state.tryout.flags[idx];
+      renderCurrentView();
+    }
+
+    function jumpTryoutQuestion(idx) {
+      if (idx >= 0 && idx < state.tryout.questions.length) {
+        state.tryout.currentIndex = idx;
+        state.tryout.showMobilePalette = false;
+        renderCurrentView();
+      }
+    }
+
+    function toggleMobileTryoutPalette() {
+      state.tryout.showMobilePalette = !state.tryout.showMobilePalette;
+      renderCurrentView();
+    }
+
+    function confirmFinishTryout() {
+      const to = state.tryout;
+      const unanswered = to.questions.length - Object.keys(to.answers).length;
+      const msg = unanswered > 0
+        ? `Masih ada ${unanswered} soal yang belum dijawab. Apakah Anda yakin ingin mengakhiri ujian dan melihat hasil sekarang?`
+        : 'Semua soal telah dijawab! Kumpulkan jawaban dan lihat analisis skor Anda sekarang?';
+
+      showModal({
+        title: 'Kumpulkan Jawaban Try Out?',
+        message: msg,
+        confirmText: 'Ya, Selesai & Lihat Hasil',
+        cancelText: 'Periksa Kembali',
+        onConfirm: () => finalizeTryoutSession(false)
+      });
+    }
+
+    function finalizeTryoutSession(isAutoTimeout = false) {
+      const to = state.tryout;
+      if (to.timerInterval) clearInterval(to.timerInterval);
+
+      let correctCount = 0;
+      const catStats = {};
+      const details = to.questions.map((q, idx) => {
+        const userAns = to.answers[idx];
+        const isCorrect = userAns === q.answer;
+        if (isCorrect) correctCount += 1;
+
+        if (!catStats[q.category]) {
+          catStats[q.category] = { correct: 0, total: 0 };
+        }
+        catStats[q.category].total += 1;
+        if (isCorrect) catStats[q.category].correct += 1;
+
+        return { q, userAnswer: userAns, isCorrect };
+      });
+
+      const total = to.questions.length;
+      const accuracy = Math.round((correctCount / total) * 100);
+      const irtScore = Math.round(250 + (correctCount / total) * 700);
+
+      const totalSecondsAllowed = to.durationMinutes * 60;
+      const spentSeconds = Math.max(1, totalSecondsAllowed - to.timeLeftSeconds);
+      const spentMins = Math.floor(spentSeconds / 60);
+      const spentSecs = spentSeconds % 60;
+      const timeSpentFormatted = `${spentMins}m ${spentSecs}d`;
+
+      const breakdown = Object.keys(catStats).map(catId => {
+        const meta = getCategoryMeta(catId);
+        const st = catStats[catId];
+        return {
+          id: catId,
+          name: meta.name,
+          icon: meta.icon,
+          correct: st.correct,
+          total: st.total,
+          pct: Math.round((st.correct / st.total) * 100)
+        };
+      });
+
+      const resultObj = {
+        id: 'to-' + Date.now(),
+        date: new Date().toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' }),
+        title: to.packageTitle,
+        correct: correctCount,
+        total,
+        accuracy,
+        irtScore,
+        timeSpentFormatted,
+        breakdown,
+        details
+      };
+
+      to.lastResult = resultObj;
+      to.status = 'finished';
+      state.history.unshift(resultObj);
+      savePersistentData();
+
+      const earnedPts = 25 + correctCount * 10;
+      addPoints(earnedPts, isAutoTimeout ? 'Waktu habis! Try Out otomatis dikumpulkan.' : 'Try Out selesai!');
+      renderCurrentView();
+    }
+
+    function resetTryoutToSetup() {
+      state.tryout.status = 'setup';
+      state.tryout.lastResult = null;
+      renderCurrentView();
+    }
+
+    /**
+     * ============================================================================
+     * 10. VIEW: FLASHCARDS
+     * ============================================================================
+     */
+    function renderFlashcardsView() {
+      const fc = state.flashcardState;
+      const filtered = fc.category === 'all'
+        ? state.flashcards
+        : state.flashcards.filter(item => item.category === fc.category);
+
+      if (fc.currentIndex >= filtered.length) fc.currentIndex = 0;
+      const currentCard = filtered[fc.currentIndex];
+
+      return `
+        <div class="max-w-3xl mx-auto space-y-6 animate-fade-up">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h1 class="font-display font-extrabold text-2xl sm:text-3xl text-slate-900 dark:text-white">Flashcards & Rumus Cepat</h1>
+              <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">Klik kartu untuk membalik dan menguji ingatan Anda.</p>
+            </div>
+
+            <select onchange="setFlashcardCategory(this.value)" class="px-4 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-sm font-semibold">
+              ${CATEGORIES.map(c => `<option value="${c.id}" ${fc.category === c.id ? 'selected' : ''}>${c.icon} ${c.name}</option>`).join('')}
+            </select>
+          </div>
+
+          ${!currentCard ? `
+            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-10 text-center">
+              <p class="text-sm text-slate-500">Belum ada flashcard untuk kategori ini.</p>
+            </div>
+          ` : `
+            <div class="flex items-center justify-between text-xs sm:text-sm font-semibold text-slate-500 dark:text-slate-400 px-1">
+              <span>Kartu ${fc.currentIndex + 1} dari ${filtered.length}</span>
+              <span class="text-emerald-600 dark:text-emerald-400">✓ Hafal: ${fc.masteredIds.length} Kartu</span>
+            </div>
+
+            <div onclick="flipFlashcard()" class="cursor-pointer perspective-1000 h-72 sm:h-80 w-full select-none">
+              <div class="relative w-full h-full transform-style-3d ${fc.isFlipped ? 'rotate-y-180' : ''}">
+                <div class="absolute inset-0 backface-hidden bg-white dark:bg-slate-900 border-2 border-slate-200 dark:border-slate-800 hover:border-brand-500 rounded-3xl p-6 sm:p-10 shadow-md flex flex-col items-center justify-center text-center">
+                  <span class="px-3 py-1 rounded-full bg-brand-50 dark:bg-brand-950 text-brand-700 dark:text-brand-300 text-xs font-bold mb-4">
+                    ${getCategoryMeta(currentCard.category).icon} ${getCategoryMeta(currentCard.category).name}
+                  </span>
+                  <h2 class="font-display font-bold text-xl sm:text-2xl text-slate-900 dark:text-white leading-snug">
+                    ${currentCard.front}
+                  </h2>
+                  <span class="mt-6 text-xs font-medium text-slate-400">👆 Ketuk kartu untuk melihat jawaban / rumus</span>
+                </div>
+
+                <div class="absolute inset-0 backface-hidden rotate-y-180 bg-gradient-to-br from-brand-600 to-indigo-700 text-white rounded-3xl p-6 sm:p-10 shadow-lg flex flex-col items-center justify-center text-center">
+                  <span class="px-3 py-1 rounded-full bg-white/15 text-xs font-bold uppercase tracking-wider mb-4">
+                    Jawaban / Konsep Kunci
+                  </span>
+                  <p class="font-display font-bold text-lg sm:text-2xl leading-relaxed whitespace-pre-line">
+                    ${currentCard.back}
+                  </p>
+                  <span class="mt-6 text-xs text-indigo-200">👆 Ketuk lagi untuk kembali ke pertanyaan</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+              <button onclick="prevFlashcard(${filtered.length})" class="px-4 py-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-sm font-semibold hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+                ← Sebelumnya
+              </button>
+
+              <button onclick="markFlashcardMastered('${currentCard.id}', ${filtered.length})"
+                class="px-5 py-3 rounded-xl font-bold text-sm transition shadow-sm ${
+                  fc.masteredIds.includes(currentCard.id)
+                    ? 'bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-700'
+                    : 'bg-emerald-600 hover:bg-emerald-700 text-white'
+                }">
+                ${fc.masteredIds.includes(currentCard.id) ? '✓ Sudah Hafal' : '✓ Tandai Sudah Hafal'}
+              </button>
+
+              <button onclick="nextFlashcard(${filtered.length})" class="px-4 py-3 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-bold transition shadow-sm">
+                Berikutnya →
+              </button>
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    function setFlashcardCategory(catId) {
+      state.flashcardState.category = catId;
+      state.flashcardState.currentIndex = 0;
+      state.flashcardState.isFlipped = false;
+      renderCurrentView();
+    }
+
+    function flipFlashcard() {
+      state.flashcardState.isFlipped = !state.flashcardState.isFlipped;
+      renderCurrentView();
+    }
+
+    function nextFlashcard(total) {
+      state.flashcardState.currentIndex = (state.flashcardState.currentIndex + 1) % total;
+      state.flashcardState.isFlipped = false;
+      renderCurrentView();
+    }
+
+    function prevFlashcard(total) {
+      state.flashcardState.currentIndex = (state.flashcardState.currentIndex - 1 + total) % total;
+      state.flashcardState.isFlipped = false;
+      renderCurrentView();
+    }
+
+    function markFlashcardMastered(id, total) {
+      if (!state.flashcardState.masteredIds.includes(id)) {
+        state.flashcardState.masteredIds.push(id);
+        savePersistentData();
+        addPoints(5, 'Kartu hafalan dikuasai!');
+      }
+      nextFlashcard(total);
+    }
+
+    /**
+     * ============================================================================
+     * 11. VIEW: TAMBAH MATERI & SOAL MANDIRI
+     * ============================================================================
+     */
+    function renderManageView() {
+      return `
+        <div class="max-w-4xl mx-auto space-y-8 animate-fade-up">
+          <div>
+            <h1 class="font-display font-extrabold text-2xl sm:text-3xl text-slate-900 dark:text-white">Tambah Materi & Soal Mandiri</h1>
+            <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">
+              Tambahkan catatan materi atau soal pilihan ganda Anda sendiri. Data tersimpan otomatis di memori perangkat Anda dan langsung muncul di <strong>Materi Belajar</strong>, <strong>Latihan Soal</strong>, serta <strong>Simulasi Try Out</strong>.
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <form onsubmit="handleAddCustomQuestion(event)" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 space-y-4 shadow-sm">
+              <div class="flex items-center gap-2.5 pb-3 border-b border-slate-100 dark:border-slate-800">
+                <span class="text-xl">✍️</span>
+                <h2 class="font-display font-bold text-lg text-slate-900 dark:text-white">Tambah Soal Pilihan Ganda</h2>
+              </div>
+
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-bold text-slate-500 mb-1">Kategori</label>
+                  <select id="cqCategory" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm">
+                    ${CATEGORIES.filter(c => c.id !== 'all').map(c => `<option value="${c.id}">${c.name}</option>`).join('')}
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-500 mb-1">Tingkat Kesulitan</label>
+                  <select id="cqDifficulty" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm">
+                    <option value="Mudah">Mudah</option>
+                    <option value="Sedang" selected>Sedang</option>
+                    <option value="HOTS">HOTS</option>
+                  </select>
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold text-slate-500 mb-1">Pertanyaan / Teks Soal *</label>
+                <textarea id="cqQuestion" rows="3" required placeholder="Tulis pertanyaan soal di sini..."
+                  class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500"></textarea>
+              </div>
+
+              <div class="space-y-2">
+                <label class="block text-xs font-bold text-slate-500">Pilihan Jawaban (A - E) *</label>
+                ${['A', 'B', 'C', 'D', 'E'].map((ltr, i) => `
+                  <div class="flex items-center gap-2">
+                    <span class="w-7 h-7 rounded-lg bg-slate-100 dark:bg-slate-800 flex items-center justify-center font-bold text-xs shrink-0">${ltr}</span>
+                    <input id="cqOpt${i}" type="text" required placeholder="Opsi ${ltr}"
+                      class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm" />
+                  </div>
+                `).join('')}
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold text-slate-500 mb-1">Kunci Jawaban Benar</label>
+                <select id="cqAnswer" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-semibold">
+                  <option value="0">Pilihan A</option>
+                  <option value="1">Pilihan B</option>
+                  <option value="2">Pilihan C</option>
+                  <option value="3">Pilihan D</option>
+                  <option value="4">Pilihan E</option>
+                </select>
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold text-slate-500 mb-1">Pembahasan Soal *</label>
+                <textarea id="cqExplanation" rows="2" required placeholder="Jelaskan langkah penyelesaian jawaban..."
+                  class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500"></textarea>
+              </div>
+
+              <button type="submit" class="w-full py-3 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm transition shadow-sm">
+                + Simpan ke Bank Soal
+              </button>
+            </form>
+
+            <form onsubmit="handleAddCustomMaterial(event)" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 space-y-4 shadow-sm flex flex-col justify-between">
+              <div class="space-y-4">
+                <div class="flex items-center gap-2.5 pb-3 border-b border-slate-100 dark:border-slate-800">
+                  <span class="text-xl">📚</span>
+                  <h2 class="font-display font-bold text-lg text-slate-900 dark:text-white">Tambah Ringkasan Materi</h2>
+                </div>
+
+                <div>
+                  <label class="block text-xs font-bold text-slate-500 mb-1">Kategori Materi</label>
+                  <select id="cmCategory" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm">
+                    ${CATEGORIES.filter(c => c.id !== 'all').map(c => `<option value="${c.id}">${c.name}</option>`).join('')}
+                  </select>
+                </div>
+
+                <div>
+                  <label class="block text-xs font-bold text-slate-500 mb-1">Judul Modul Materi *</label>
+                  <input id="cmTitle" type="text" required placeholder="Contoh: Rangkuman Trigonometri Dasar"
+                    class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
+                </div>
+
+                <div>
+                  <label class="block text-xs font-bold text-slate-500 mb-1">Ringkasan Singkat *</label>
+                  <input id="cmSummary" type="text" required placeholder="Deskripsi singkat tentang isi materi..."
+                    class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
+                </div>
+
+                <div>
+                  <label class="block text-xs font-bold text-slate-500 mb-1">Isi Penjelasan Materi *</label>
+                  <textarea id="cmBody" rows="5" required placeholder="Tulis catatan lengkap atau konsep penting materi..."
+                    class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm"></textarea>
+                </div>
+
+                <div>
+                  <label class="block text-xs font-bold text-slate-500 mb-1">Rumus Cepat / Poin Kunci (Opsional)</label>
+                  <input id="cmFormula" type="text" placeholder="Contoh: sin²x + cos²x = 1"
+                    class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
+                </div>
+              </div>
+
+              <button type="submit" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm transition shadow-sm mt-4">
+                + Simpan ke Daftar Materi
+              </button>
+            </form>
+          </div>
+        </div>
+      `;
+    }
+
+    function handleAddCustomQuestion(e) {
+      e.preventDefault();
+      const category = document.getElementById('cqCategory').value;
+      const difficulty = document.getElementById('cqDifficulty').value;
+      const question = document.getElementById('cqQuestion').value.trim();
+      const options = [0, 1, 2, 3, 4].map(i => document.getElementById(`cqOpt${i}`).value.trim());
+      const answer = parseInt(document.getElementById('cqAnswer').value, 10);
+      const explanation = document.getElementById('cqExplanation').value.trim();
+
+      state.questions.unshift({
+        id: 'q-custom-' + Date.now(),
+        category,
+        difficulty,
+        question,
+        options,
+        answer,
+        explanation
+      });
+
+      savePersistentData();
+      resetPracticeSession(category, 'all', false);
+      addPoints(20, 'Soal baru berhasil ditambahkan & tersimpan!');
+      e.target.reset();
+    }
+
+    function handleAddCustomMaterial(e) {
+      e.preventDefault();
+      const category = document.getElementById('cmCategory').value;
+      const title = document.getElementById('cmTitle').value.trim();
+      const summary = document.getElementById('cmSummary').value.trim();
+      const body = document.getElementById('cmBody').value.trim();
+      const formula = document.getElementById('cmFormula').value.trim();
+
+      state.materials.unshift({
+        id: 'mat-custom-' + Date.now(),
+        category,
+        title,
+        readTime: '3 Menit',
+        level: 'Catatan Mandiri',
+        summary,
+        content: [{ heading: 'Catatan Utama', body }],
+        formulas: formula ? [formula] : []
+      });
+
+      savePersistentData();
+      addPoints(20, 'Modul materi baru berhasil disimpan!');
+      e.target.reset();
+    }
+
+    /**
+     * ============================================================================
+     * 12. VIEW: RIWAYAT & STATISTIK BELAJAR
+     * ============================================================================
+     */
+    function renderHistoryView() {
+      return `
+        <div class="max-w-4xl mx-auto space-y-6 animate-fade-up">
+          <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 sm:p-8 shadow-sm">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h1 class="font-display font-extrabold text-2xl text-slate-900 dark:text-white">Progres & Riwayat Try Out</h1>
+                <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">Rekap aktivitas belajar dan hasil simulasi Try Out yang tersimpan di perangkat Anda.</p>
+              </div>
+              <button onclick="confirmResetLocalData()" class="px-3.5 py-2 rounded-xl bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-800 text-xs font-semibold hover:bg-rose-100 transition">
+                Reset Data ke Awal
+              </button>
+            </div>
+
+            <div class="mt-6 grid grid-cols-2 sm:grid-cols-4 gap-3">
+              <div class="p-4 rounded-2xl bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-800">
+                <span class="text-xs font-semibold text-amber-700 dark:text-amber-300">Total Poin</span>
+                <span class="block font-display font-extrabold text-2xl text-amber-800 dark:text-amber-200 mt-1">${state.points}</span>
+              </div>
+              <div class="p-4 rounded-2xl bg-brand-50 dark:bg-brand-950/50 border border-brand-200 dark:border-brand-800">
+                <span class="text-xs font-semibold text-brand-700 dark:text-brand-300">Try Out Selesai</span>
+                <span class="block font-display font-extrabold text-2xl text-brand-800 dark:text-brand-200 mt-1">${state.history.length}</span>
+              </div>
+              <div class="p-4 rounded-2xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800">
+                <span class="text-xs font-semibold text-emerald-700 dark:text-emerald-300">Materi Tersimpan</span>
+                <span class="block font-display font-extrabold text-2xl text-emerald-800 dark:text-emerald-200 mt-1">${state.bookmarkedMaterials.length}</span>
+              </div>
+              <div class="p-4 rounded-2xl bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800">
+                <span class="text-xs font-semibold text-rose-700 dark:text-rose-300">Kartu Hafal</span>
+                <span class="block font-display font-extrabold text-2xl text-rose-800 dark:text-rose-200 mt-1">${state.flashcardState.masteredIds.length}</span>
+              </div>
+            </div>
+          </div>
+
+          ${state.history.length === 0 ? `
+            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-10 text-center space-y-3">
+              <p class="text-sm text-slate-500 dark:text-slate-400">Belum ada riwayat Try Out yang diselesaikan.</p>
+              <button onclick="navigateTo('tryout')" class="px-5 py-2.5 rounded-xl bg-brand-600 text-white text-xs sm:text-sm font-bold">Mulai Try Out Pertama</button>
+            </div>
+          ` : `
+            <div class="space-y-3">
+              ${state.history.map(item => `
+                <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                  <div>
+                    <span class="text-xs text-slate-400">${item.date}</span>
+                    <h3 class="font-display font-bold text-base text-slate-900 dark:text-white">${item.title}</h3>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Benar ${item.correct}/${item.total} (${item.accuracy}%) • Waktu: ${item.timeSpentFormatted}</p>
+                  </div>
+                  <div class="flex items-center gap-3">
+                    <div class="px-4 py-2 rounded-xl bg-brand-50 dark:bg-brand-950 text-brand-700 dark:text-brand-300 font-display font-extrabold text-base">
+                      Skor: ${item.irtScore}
+                    </div>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    function confirmResetLocalData() {
+      showModal({
+        title: 'Reset Semua Progres?',
+        message: 'Semua poin, riwayat Try Out, dan soal tambahan kustom akan dikembalikan ke pengaturan awal.',
+        confirmText: 'Ya, Reset Data',
+        cancelText: 'Batal',
+        isDanger: true,
+        onConfirm: () => {
+          localStorage.removeItem(STORAGE_KEY);
+          location.reload();
+        }
+      });
+    }
+
+    window.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+</html>
